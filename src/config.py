@@ -34,6 +34,13 @@ RUCC_FILE = RAW_DIR / "usda" / "rucc_2023.csv"
 COUNTY_BOUNDARIES_FILE = RAW_DIR / "census" / "cb_2023_us_county_5m.zip"
 MANIFEST_FILE = RAW_DIR / "manifest.json"
 
+PANEL_FILE = PROCESSED_DIR / "workforce_county_year.csv"
+CHANGE_SUMMARY_FILE = PROCESSED_DIR / "county_change_summary.csv"
+AGGREGATE_TRENDS_FILE = PROCESSED_DIR / "aggregate_trends.csv"
+STATE_TOTALS_FILE = PROCESSED_DIR / "sheps_state_totals.csv"
+VALIDATION_REPORT_FILE = PROCESSED_DIR / "validation_report.csv"
+COUNTIES_GEOJSON_FILE = GEOGRAPHY_DIR / "nc_counties.geojson"
+
 SHEPS_SOURCE_LINE = (
     "Source: North Carolina Health Professions Data System, Program on Health Workforce "
     "Research and Policy, Cecil G. Sheps Center for Health Services Research, University of "
