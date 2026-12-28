@@ -1,0 +1,469 @@
+area,year,profession,n_counties,provider_count,population,providers_per_10k
+Metro counties,2000,Dentist,45,2621,5997850,4.3699
+Metro counties,2001,Dentist,45,2740,6106666,4.4869
+Metro counties,2002,Dentist,45,2801,6205967,4.5134
+Metro counties,2003,Dentist,45,2856,6290454,4.5402
+Metro counties,2004,Dentist,45,3010,6400894,4.7025
+Metro counties,2005,Dentist,45,3135,6529524,4.8013
+Metro counties,2006,Dentist,45,3215,6710750,4.7908
+Metro counties,2007,Dentist,45,3277,6889628,4.7564
+Metro counties,2008,Dentist,45,3420,7052886,4.8491
+Metro counties,2009,Dentist,45,3506,7187934,4.8776
+Metro counties,2010,Dentist,45,3585,7312698,4.9024
+Metro counties,2011,Dentist,45,3599,7389003,4.8708
+Metro counties,2012,Dentist,45,3780,7477351,5.0553
+Metro counties,2013,Dentist,45,3865,7571517,5.1047
+Metro counties,2014,Dentist,45,3989,7657213,5.2095
+Metro counties,2015,Dentist,45,4199,7754557,5.4149
+Metro counties,2016,Dentist,45,4301,7869448,5.4654
+Metro counties,2017,Dentist,45,4462,7972179,5.597
+Metro counties,2018,Dentist,45,4616,8077218,5.7148
+Metro counties,2019,Dentist,45,4795,8178478,5.8629
+Metro counties,2020,Dentist,45,4938,8278052,5.9652
+Metro counties,2021,Dentist,45,5063,8382959,6.0396
+Metro counties,2022,Dentist,45,5249,8504231,6.1722
+Metro counties,2023,Dentist,45,5433,8631409,6.2945
+Metro counties,2024,Dentist,45,5589,8761216,6.3793
+Metro counties,2025,Dentist,45,5742,8872110,6.472
+Nonmetro counties,2000,Dentist,55,604,2084136,2.8981
+Nonmetro counties,2001,Dentist,55,574,2103109,2.7293
+Nonmetro counties,2002,Dentist,55,614,2118091,2.8988
+Nonmetro counties,2003,Dentist,55,606,2128039,2.8477
+Nonmetro counties,2004,Dentist,55,618,2141526,2.8858
+Nonmetro counties,2005,Dentist,55,637,2156287,2.9542
+Nonmetro counties,2006,Dentist,55,643,2179630,2.95
+Nonmetro counties,2007,Dentist,55,644,2200944,2.926
+Nonmetro counties,2008,Dentist,55,633,2225908,2.8438
+Nonmetro counties,2009,Dentist,55,656,2247462,2.9188
+Nonmetro counties,2010,Dentist,55,666,2258309,2.9491
+Nonmetro counties,2011,Dentist,55,674,2255667,2.988
+Nonmetro counties,2012,Dentist,55,685,2246225,3.0496
+Nonmetro counties,2013,Dentist,55,698,2233270,3.1255
+Nonmetro counties,2014,Dentist,55,716,2224693,3.2184
+Nonmetro counties,2015,Dentist,55,721,2214190,3.2563
+Nonmetro counties,2016,Dentist,55,702,2210988,3.1751
+Nonmetro counties,2017,Dentist,55,696,2209312,3.1503
+Nonmetro counties,2018,Dentist,55,713,2207117,3.2305
+Nonmetro counties,2019,Dentist,55,710,2203192,3.2226
+Nonmetro counties,2020,Dentist,55,719,2194501,3.2764
+Nonmetro counties,2021,Dentist,55,716,2188975,3.2709
+Nonmetro counties,2022,Dentist,55,719,2201172,3.2664
+Nonmetro counties,2023,Dentist,55,731,2211540,3.3054
+Nonmetro counties,2024,Dentist,55,744,2222890,3.347
+Nonmetro counties,2025,Dentist,55,725,2235136,3.2437
+North Carolina,2000,Dentist,100,3225,8081986,3.9904
+North Carolina,2001,Dentist,100,3314,8209775,4.0367
+North Carolina,2002,Dentist,100,3415,8324058,4.1026
+North Carolina,2003,Dentist,100,3462,8418493,4.1124
+North Carolina,2004,Dentist,100,3628,8542420,4.247
+North Carolina,2005,Dentist,100,3772,8685811,4.3427
+North Carolina,2006,Dentist,100,3858,8890380,4.3395
+North Carolina,2007,Dentist,100,3921,9090572,4.3133
+North Carolina,2008,Dentist,100,4053,9278794,4.368
+North Carolina,2009,Dentist,100,4162,9435396,4.411
+North Carolina,2010,Dentist,100,4251,9571007,4.4415
+North Carolina,2011,Dentist,100,4273,9644670,4.4304
+North Carolina,2012,Dentist,100,4465,9723576,4.5919
+North Carolina,2013,Dentist,100,4563,9804787,4.6538
+North Carolina,2014,Dentist,100,4705,9881906,4.7612
+North Carolina,2015,Dentist,100,4920,9968747,4.9354
+North Carolina,2016,Dentist,100,5003,10080436,4.9631
+North Carolina,2017,Dentist,100,5158,10181491,5.0661
+North Carolina,2018,Dentist,100,5329,10284335,5.1817
+North Carolina,2019,Dentist,100,5505,10381670,5.3026
+North Carolina,2020,Dentist,100,5657,10472553,5.4017
+North Carolina,2021,Dentist,100,5779,10571934,5.4664
+North Carolina,2022,Dentist,100,5968,10705403,5.5748
+North Carolina,2023,Dentist,100,6164,10842949,5.6848
+North Carolina,2024,Dentist,100,6333,10984106,5.7656
+North Carolina,2025,Dentist,100,6467,11107246,5.8223
+Metro counties,2000,Nurse Practitioner,45,1323,5997850,2.2058
+Metro counties,2001,Nurse Practitioner,45,1464,6106666,2.3974
+Metro counties,2002,Nurse Practitioner,45,1597,6205967,2.5733
+Metro counties,2003,Nurse Practitioner,45,1700,6290454,2.7025
+Metro counties,2004,Nurse Practitioner,45,1818,6400894,2.8402
+Metro counties,2005,Nurse Practitioner,45,1985,6529524,3.04
+Metro counties,2006,Nurse Practitioner,45,2186,6710750,3.2575
+Metro counties,2007,Nurse Practitioner,45,2438,6889628,3.5387
+Metro counties,2008,Nurse Practitioner,45,2622,7052886,3.7176
+Metro counties,2009,Nurse Practitioner,45,2827,7187934,3.933
+Metro counties,2010,Nurse Practitioner,45,3056,7312698,4.179
+Metro counties,2011,Nurse Practitioner,45,3298,7389003,4.4634
+Metro counties,2012,Nurse Practitioner,45,3519,7477351,4.7062
+Metro counties,2013,Nurse Practitioner,45,3929,7571517,5.1892
+Metro counties,2014,Nurse Practitioner,45,4541,7657213,5.9304
+Metro counties,2015,Nurse Practitioner,45,5047,7754557,6.5084
+Metro counties,2016,Nurse Practitioner,45,5616,7869448,7.1365
+Metro counties,2017,Nurse Practitioner,45,6159,7972179,7.7256
+Metro counties,2018,Nurse Practitioner,45,6652,8077218,8.2355
+Metro counties,2019,Nurse Practitioner,45,7376,8178478,9.0188
+Metro counties,2020,Nurse Practitioner,45,8001,8278052,9.6653
+Metro counties,2021,Nurse Practitioner,45,8774,8382959,10.4665
+Metro counties,2022,Nurse Practitioner,45,9851,8504231,11.5836
+Metro counties,2023,Nurse Practitioner,45,10705,8631409,12.4024
+Metro counties,2024,Nurse Practitioner,45,11595,8761216,13.2345
+Metro counties,2025,Nurse Practitioner,45,12600,8872110,14.2018
+Nonmetro counties,2000,Nurse Practitioner,55,333,2084136,1.5978
+Nonmetro counties,2001,Nurse Practitioner,55,381,2103109,1.8116
+Nonmetro counties,2002,Nurse Practitioner,55,395,2118091,1.8649
+Nonmetro counties,2003,Nurse Practitioner,55,422,2128039,1.983
+Nonmetro counties,2004,Nurse Practitioner,55,438,2141526,2.0453
+Nonmetro counties,2005,Nurse Practitioner,55,455,2156287,2.1101
+Nonmetro counties,2006,Nurse Practitioner,55,455,2179630,2.0875
+Nonmetro counties,2007,Nurse Practitioner,55,495,2200944,2.249
+Nonmetro counties,2008,Nurse Practitioner,55,528,2225908,2.3721
+Nonmetro counties,2009,Nurse Practitioner,55,587,2247462,2.6118
+Nonmetro counties,2010,Nurse Practitioner,55,623,2258309,2.7587
+Nonmetro counties,2011,Nurse Practitioner,55,674,2255667,2.988
+Nonmetro counties,2012,Nurse Practitioner,55,725,2246225,3.2276
+Nonmetro counties,2013,Nurse Practitioner,55,767,2233270,3.4344
+Nonmetro counties,2014,Nurse Practitioner,55,831,2224693,3.7353
+Nonmetro counties,2015,Nurse Practitioner,55,919,2214190,4.1505
+Nonmetro counties,2016,Nurse Practitioner,55,1004,2210988,4.541
+Nonmetro counties,2017,Nurse Practitioner,55,1102,2209312,4.988
+Nonmetro counties,2018,Nurse Practitioner,55,1188,2207117,5.3826
+Nonmetro counties,2019,Nurse Practitioner,55,1313,2203192,5.9595
+Nonmetro counties,2020,Nurse Practitioner,55,1400,2194501,6.3796
+Nonmetro counties,2021,Nurse Practitioner,55,1563,2188975,7.1403
+Nonmetro counties,2022,Nurse Practitioner,55,1761,2201172,8.0003
+Nonmetro counties,2023,Nurse Practitioner,55,1946,2211540,8.7993
+Nonmetro counties,2024,Nurse Practitioner,55,2124,2222890,9.5551
+Nonmetro counties,2025,Nurse Practitioner,55,2280,2235136,10.2007
+North Carolina,2000,Nurse Practitioner,100,1656,8081986,2.049
+North Carolina,2001,Nurse Practitioner,100,1845,8209775,2.2473
+North Carolina,2002,Nurse Practitioner,100,1992,8324058,2.3931
+North Carolina,2003,Nurse Practitioner,100,2122,8418493,2.5206
+North Carolina,2004,Nurse Practitioner,100,2256,8542420,2.6409
+North Carolina,2005,Nurse Practitioner,100,2440,8685811,2.8092
+North Carolina,2006,Nurse Practitioner,100,2641,8890380,2.9706
+North Carolina,2007,Nurse Practitioner,100,2933,9090572,3.2264
+North Carolina,2008,Nurse Practitioner,100,3150,9278794,3.3948
+North Carolina,2009,Nurse Practitioner,100,3414,9435396,3.6183
+North Carolina,2010,Nurse Practitioner,100,3679,9571007,3.8439
+North Carolina,2011,Nurse Practitioner,100,3972,9644670,4.1183
+North Carolina,2012,Nurse Practitioner,100,4244,9723576,4.3646
+North Carolina,2013,Nurse Practitioner,100,4696,9804787,4.7895
+North Carolina,2014,Nurse Practitioner,100,5372,9881906,5.4362
+North Carolina,2015,Nurse Practitioner,100,5966,9968747,5.9847
+North Carolina,2016,Nurse Practitioner,100,6620,10080436,6.5672
+North Carolina,2017,Nurse Practitioner,100,7261,10181491,7.1316
+North Carolina,2018,Nurse Practitioner,100,7840,10284335,7.6232
+North Carolina,2019,Nurse Practitioner,100,8689,10381670,8.3696
+North Carolina,2020,Nurse Practitioner,100,9401,10472553,8.9768
+North Carolina,2021,Nurse Practitioner,100,10337,10571934,9.7778
+North Carolina,2022,Nurse Practitioner,100,11612,10705403,10.8469
+North Carolina,2023,Nurse Practitioner,100,12651,10842949,11.6675
+North Carolina,2024,Nurse Practitioner,100,13719,10984106,12.4899
+North Carolina,2025,Nurse Practitioner,100,14880,11107246,13.3967
+Metro counties,2000,Physician,45,13261,5997850,22.1096
+Metro counties,2001,Physician,45,13701,6106666,22.4361
+Metro counties,2002,Physician,45,14017,6205967,22.5863
+Metro counties,2003,Physician,45,14307,6290454,22.744
+Metro counties,2004,Physician,45,14568,6400894,22.7593
+Metro counties,2005,Physician,45,15088,6529524,23.1074
+Metro counties,2006,Physician,45,15605,6710750,23.2537
+Metro counties,2007,Physician,45,16108,6889628,23.3801
+Metro counties,2008,Physician,45,16712,7052886,23.6953
+Metro counties,2009,Physician,45,16990,7187934,23.6368
+Metro counties,2010,Physician,45,17731,7312698,24.2469
+Metro counties,2011,Physician,45,18318,7389003,24.7909
+Metro counties,2012,Physician,45,18727,7477351,25.045
+Metro counties,2013,Physician,45,19365,7571517,25.5761
+Metro counties,2014,Physician,45,19934,7657213,26.033
+Metro counties,2015,Physician,45,20229,7754557,26.0866
+Metro counties,2016,Physician,45,20759,7869448,26.3792
+Metro counties,2017,Physician,45,21311,7972179,26.7317
+Metro counties,2018,Physician,45,21822,8077218,27.0167
+Metro counties,2019,Physician,45,22441,8178478,27.4391
+Metro counties,2020,Physician,45,,8278052,
+Metro counties,2021,Physician,45,,8382959,
+Metro counties,2022,Physician,45,23807,8504231,27.9943
+Metro counties,2023,Physician,45,24679,8631409,28.5921
+Metro counties,2024,Physician,45,25530,8761216,29.1398
+Metro counties,2025,Physician,45,26598,8872110,29.9793
+Nonmetro counties,2000,Physician,55,2658,2084136,12.7535
+Nonmetro counties,2001,Physician,55,2686,2103109,12.7716
+Nonmetro counties,2002,Physician,55,2716,2118091,12.8229
+Nonmetro counties,2003,Physician,55,2776,2128039,13.0449
+Nonmetro counties,2004,Physician,55,2779,2141526,12.9767
+Nonmetro counties,2005,Physician,55,2795,2156287,12.9621
+Nonmetro counties,2006,Physician,55,2786,2179630,12.782
+Nonmetro counties,2007,Physician,55,2803,2200944,12.7354
+Nonmetro counties,2008,Physician,55,2830,2225908,12.7139
+Nonmetro counties,2009,Physician,55,2904,2247462,12.9212
+Nonmetro counties,2010,Physician,55,3021,2258309,13.3773
+Nonmetro counties,2011,Physician,55,3022,2255667,13.3974
+Nonmetro counties,2012,Physician,55,3061,2246225,13.6273
+Nonmetro counties,2013,Physician,55,3049,2233270,13.6526
+Nonmetro counties,2014,Physician,55,3129,2224693,14.0649
+Nonmetro counties,2015,Physician,55,3095,2214190,13.978
+Nonmetro counties,2016,Physician,55,3110,2210988,14.0661
+Nonmetro counties,2017,Physician,55,3121,2209312,14.1266
+Nonmetro counties,2018,Physician,55,3112,2207117,14.0998
+Nonmetro counties,2019,Physician,55,3105,2203192,14.0932
+Nonmetro counties,2020,Physician,55,,2194501,
+Nonmetro counties,2021,Physician,55,,2188975,
+Nonmetro counties,2022,Physician,55,3149,2201172,14.306
+Nonmetro counties,2023,Physician,55,3178,2211540,14.3701
+Nonmetro counties,2024,Physician,55,3179,2222890,14.3012
+Nonmetro counties,2025,Physician,55,3180,2235136,14.2273
+North Carolina,2000,Physician,100,15919,8081986,19.6969
+North Carolina,2001,Physician,100,16387,8209775,19.9604
+North Carolina,2002,Physician,100,16733,8324058,20.102
+North Carolina,2003,Physician,100,17083,8418493,20.2922
+North Carolina,2004,Physician,100,17347,8542420,20.3069
+North Carolina,2005,Physician,100,17883,8685811,20.5888
+North Carolina,2006,Physician,100,18391,8890380,20.6864
+North Carolina,2007,Physician,100,18911,9090572,20.8029
+North Carolina,2008,Physician,100,19542,9278794,21.0609
+North Carolina,2009,Physician,100,19894,9435396,21.0844
+North Carolina,2010,Physician,100,20752,9571007,21.6821
+North Carolina,2011,Physician,100,21340,9644670,22.1262
+North Carolina,2012,Physician,100,21788,9723576,22.4074
+North Carolina,2013,Physician,100,22414,9804787,22.8603
+North Carolina,2014,Physician,100,23063,9881906,23.3386
+North Carolina,2015,Physician,100,23324,9968747,23.3971
+North Carolina,2016,Physician,100,23869,10080436,23.6785
+North Carolina,2017,Physician,100,24432,10181491,23.9965
+North Carolina,2018,Physician,100,24934,10284335,24.2446
+North Carolina,2019,Physician,100,25546,10381670,24.6068
+North Carolina,2020,Physician,100,,10472553,
+North Carolina,2021,Physician,100,,10571934,
+North Carolina,2022,Physician,100,26956,10705403,25.1798
+North Carolina,2023,Physician,100,27857,10842949,25.6914
+North Carolina,2024,Physician,100,28709,10984106,26.1369
+North Carolina,2025,Physician,100,29778,11107246,26.8095
+Metro counties,2000,Physician Assistant,45,1486,5997850,2.4776
+Metro counties,2001,Physician Assistant,45,1622,6106666,2.6561
+Metro counties,2002,Physician Assistant,45,1790,6205967,2.8843
+Metro counties,2003,Physician Assistant,45,1933,6290454,3.0729
+Metro counties,2004,Physician Assistant,45,2025,6400894,3.1636
+Metro counties,2005,Physician Assistant,45,2207,6529524,3.38
+Metro counties,2006,Physician Assistant,45,2320,6710750,3.4571
+Metro counties,2007,Physician Assistant,45,2531,6889628,3.6736
+Metro counties,2008,Physician Assistant,45,2685,7052886,3.807
+Metro counties,2009,Physician Assistant,45,2858,7187934,3.9761
+Metro counties,2010,Physician Assistant,45,3028,7312698,4.1407
+Metro counties,2011,Physician Assistant,45,3220,7389003,4.3578
+Metro counties,2012,Physician Assistant,45,3369,7477351,4.5056
+Metro counties,2013,Physician Assistant,45,3495,7571517,4.616
+Metro counties,2014,Physician Assistant,45,4034,7657213,5.2682
+Metro counties,2015,Physician Assistant,45,4313,7754557,5.5619
+Metro counties,2016,Physician Assistant,45,4755,7869448,6.0424
+Metro counties,2017,Physician Assistant,45,5157,7972179,6.4687
+Metro counties,2018,Physician Assistant,45,5542,8077218,6.8613
+Metro counties,2019,Physician Assistant,45,5977,8178478,7.3082
+Metro counties,2020,Physician Assistant,45,6383,8278052,7.7108
+Metro counties,2021,Physician Assistant,45,7069,8382959,8.4326
+Metro counties,2022,Physician Assistant,45,7206,8504231,8.4734
+Metro counties,2023,Physician Assistant,45,7617,8631409,8.8247
+Metro counties,2024,Physician Assistant,45,8232,8761216,9.396
+Metro counties,2025,Physician Assistant,45,8782,8872110,9.8984
+Nonmetro counties,2000,Physician Assistant,55,394,2084136,1.8905
+Nonmetro counties,2001,Physician Assistant,55,410,2103109,1.9495
+Nonmetro counties,2002,Physician Assistant,55,423,2118091,1.9971
+Nonmetro counties,2003,Physician Assistant,55,457,2128039,2.1475
+Nonmetro counties,2004,Physician Assistant,55,473,2141526,2.2087
+Nonmetro counties,2005,Physician Assistant,55,467,2156287,2.1658
+Nonmetro counties,2006,Physician Assistant,55,506,2179630,2.3215
+Nonmetro counties,2007,Physician Assistant,55,523,2200944,2.3763
+Nonmetro counties,2008,Physician Assistant,55,543,2225908,2.4395
+Nonmetro counties,2009,Physician Assistant,55,593,2247462,2.6385
+Nonmetro counties,2010,Physician Assistant,55,624,2258309,2.7631
+Nonmetro counties,2011,Physician Assistant,55,661,2255667,2.9304
+Nonmetro counties,2012,Physician Assistant,55,675,2246225,3.005
+Nonmetro counties,2013,Physician Assistant,55,707,2233270,3.1658
+Nonmetro counties,2014,Physician Assistant,55,756,2224693,3.3982
+Nonmetro counties,2015,Physician Assistant,55,801,2214190,3.6176
+Nonmetro counties,2016,Physician Assistant,55,847,2210988,3.8309
+Nonmetro counties,2017,Physician Assistant,55,869,2209312,3.9334
+Nonmetro counties,2018,Physician Assistant,55,921,2207117,4.1729
+Nonmetro counties,2019,Physician Assistant,55,947,2203192,4.2983
+Nonmetro counties,2020,Physician Assistant,55,863,2194501,3.9326
+Nonmetro counties,2021,Physician Assistant,55,957,2188975,4.3719
+Nonmetro counties,2022,Physician Assistant,55,969,2201172,4.4022
+Nonmetro counties,2023,Physician Assistant,55,1039,2211540,4.6981
+Nonmetro counties,2024,Physician Assistant,55,1128,2222890,5.0745
+Nonmetro counties,2025,Physician Assistant,55,1196,2235136,5.3509
+North Carolina,2000,Physician Assistant,100,1880,8081986,2.3262
+North Carolina,2001,Physician Assistant,100,2032,8209775,2.4751
+North Carolina,2002,Physician Assistant,100,2213,8324058,2.6586
+North Carolina,2003,Physician Assistant,100,2390,8418493,2.839
+North Carolina,2004,Physician Assistant,100,2498,8542420,2.9242
+North Carolina,2005,Physician Assistant,100,2674,8685811,3.0786
+North Carolina,2006,Physician Assistant,100,2826,8890380,3.1787
+North Carolina,2007,Physician Assistant,100,3054,9090572,3.3595
+North Carolina,2008,Physician Assistant,100,3228,9278794,3.4789
+North Carolina,2009,Physician Assistant,100,3451,9435396,3.6575
+North Carolina,2010,Physician Assistant,100,3652,9571007,3.8157
+North Carolina,2011,Physician Assistant,100,3881,9644670,4.024
+North Carolina,2012,Physician Assistant,100,4044,9723576,4.159
+North Carolina,2013,Physician Assistant,100,4202,9804787,4.2857
+North Carolina,2014,Physician Assistant,100,4790,9881906,4.8472
+North Carolina,2015,Physician Assistant,100,5114,9968747,5.13
+North Carolina,2016,Physician Assistant,100,5602,10080436,5.5573
+North Carolina,2017,Physician Assistant,100,6026,10181491,5.9186
+North Carolina,2018,Physician Assistant,100,6463,10284335,6.2843
+North Carolina,2019,Physician Assistant,100,6924,10381670,6.6694
+North Carolina,2020,Physician Assistant,100,7246,10472553,6.919
+North Carolina,2021,Physician Assistant,100,8026,10571934,7.5918
+North Carolina,2022,Physician Assistant,100,8175,10705403,7.6363
+North Carolina,2023,Physician Assistant,100,8656,10842949,7.9831
+North Carolina,2024,Physician Assistant,100,9360,10984106,8.5214
+North Carolina,2025,Physician Assistant,100,9978,11107246,8.9833
+Metro counties,2000,Psychologist,45,1296,5997850,2.1608
+Metro counties,2001,Psychologist,45,1356,6106666,2.2205
+Metro counties,2002,Psychologist,45,1394,6205967,2.2462
+Metro counties,2003,Psychologist,45,1439,6290454,2.2876
+Metro counties,2004,Psychologist,45,1401,6400894,2.1888
+Metro counties,2005,Psychologist,45,1476,6529524,2.2605
+Metro counties,2006,Psychologist,45,1551,6710750,2.3112
+Metro counties,2007,Psychologist,45,1601,6889628,2.3238
+Metro counties,2008,Psychologist,45,1642,7052886,2.3281
+Metro counties,2009,Psychologist,45,1708,7187934,2.3762
+Metro counties,2010,Psychologist,45,1766,7312698,2.415
+Metro counties,2011,Psychologist,45,1826,7389003,2.4712
+Metro counties,2012,Psychologist,45,1874,7477351,2.5062
+Metro counties,2013,Psychologist,45,1900,7571517,2.5094
+Metro counties,2014,Psychologist,45,1920,7657213,2.5074
+Metro counties,2015,Psychologist,45,2030,7754557,2.6178
+Metro counties,2016,Psychologist,45,1979,7869448,2.5148
+Metro counties,2017,Psychologist,45,2043,7972179,2.5627
+Metro counties,2018,Psychologist,45,2039,8077218,2.5244
+Metro counties,2019,Psychologist,45,2135,8178478,2.6105
+Metro counties,2020,Psychologist,45,2088,8278052,2.5223
+Metro counties,2021,Psychologist,45,2178,8382959,2.5981
+Metro counties,2022,Psychologist,45,2141,8504231,2.5176
+Metro counties,2023,Psychologist,45,2240,8631409,2.5952
+Metro counties,2024,Psychologist,45,2223,8761216,2.5373
+Metro counties,2025,Psychologist,45,2325,8872110,2.6206
+Nonmetro counties,2000,Psychologist,55,171,2084136,0.8205
+Nonmetro counties,2001,Psychologist,55,185,2103109,0.8797
+Nonmetro counties,2002,Psychologist,55,178,2118091,0.8404
+Nonmetro counties,2003,Psychologist,55,189,2128039,0.8881
+Nonmetro counties,2004,Psychologist,55,185,2141526,0.8639
+Nonmetro counties,2005,Psychologist,55,200,2156287,0.9275
+Nonmetro counties,2006,Psychologist,55,196,2179630,0.8992
+Nonmetro counties,2007,Psychologist,55,202,2200944,0.9178
+Nonmetro counties,2008,Psychologist,55,202,2225908,0.9075
+Nonmetro counties,2009,Psychologist,55,210,2247462,0.9344
+Nonmetro counties,2010,Psychologist,55,212,2258309,0.9388
+Nonmetro counties,2011,Psychologist,55,220,2255667,0.9753
+Nonmetro counties,2012,Psychologist,55,226,2246225,1.0061
+Nonmetro counties,2013,Psychologist,55,234,2233270,1.0478
+Nonmetro counties,2014,Psychologist,55,218,2224693,0.9799
+Nonmetro counties,2015,Psychologist,55,230,2214190,1.0388
+Nonmetro counties,2016,Psychologist,55,206,2210988,0.9317
+Nonmetro counties,2017,Psychologist,55,215,2209312,0.9732
+Nonmetro counties,2018,Psychologist,55,190,2207117,0.8609
+Nonmetro counties,2019,Psychologist,55,199,2203192,0.9032
+Nonmetro counties,2020,Psychologist,55,180,2194501,0.8202
+Nonmetro counties,2021,Psychologist,55,186,2188975,0.8497
+Nonmetro counties,2022,Psychologist,55,171,2201172,0.7769
+Nonmetro counties,2023,Psychologist,55,183,2211540,0.8275
+Nonmetro counties,2024,Psychologist,55,175,2222890,0.7873
+Nonmetro counties,2025,Psychologist,55,182,2235136,0.8143
+North Carolina,2000,Psychologist,100,1467,8081986,1.8151
+North Carolina,2001,Psychologist,100,1541,8209775,1.877
+North Carolina,2002,Psychologist,100,1572,8324058,1.8885
+North Carolina,2003,Psychologist,100,1628,8418493,1.9338
+North Carolina,2004,Psychologist,100,1586,8542420,1.8566
+North Carolina,2005,Psychologist,100,1676,8685811,1.9296
+North Carolina,2006,Psychologist,100,1747,8890380,1.965
+North Carolina,2007,Psychologist,100,1803,9090572,1.9834
+North Carolina,2008,Psychologist,100,1844,9278794,1.9873
+North Carolina,2009,Psychologist,100,1918,9435396,2.0328
+North Carolina,2010,Psychologist,100,1978,9571007,2.0667
+North Carolina,2011,Psychologist,100,2046,9644670,2.1214
+North Carolina,2012,Psychologist,100,2100,9723576,2.1597
+North Carolina,2013,Psychologist,100,2134,9804787,2.1765
+North Carolina,2014,Psychologist,100,2138,9881906,2.1636
+North Carolina,2015,Psychologist,100,2260,9968747,2.2671
+North Carolina,2016,Psychologist,100,2185,10080436,2.1676
+North Carolina,2017,Psychologist,100,2258,10181491,2.2177
+North Carolina,2018,Psychologist,100,2229,10284335,2.1674
+North Carolina,2019,Psychologist,100,2334,10381670,2.2482
+North Carolina,2020,Psychologist,100,2268,10472553,2.1657
+North Carolina,2021,Psychologist,100,2364,10571934,2.2361
+North Carolina,2022,Psychologist,100,2312,10705403,2.1597
+North Carolina,2023,Psychologist,100,2423,10842949,2.2346
+North Carolina,2024,Psychologist,100,2398,10984106,2.1832
+North Carolina,2025,Psychologist,100,2507,11107246,2.2571
+Metro counties,2000,Registered Nurse,45,57996,5997850,96.6946
+Metro counties,2001,Registered Nurse,45,59934,6106666,98.1452
+Metro counties,2002,Registered Nurse,45,60379,6205967,97.2918
+Metro counties,2003,Registered Nurse,45,61668,6290454,98.0343
+Metro counties,2004,Registered Nurse,45,62985,6400894,98.4003
+Metro counties,2005,Registered Nurse,45,65068,6529524,99.652
+Metro counties,2006,Registered Nurse,45,67182,6710750,100.111
+Metro counties,2007,Registered Nurse,45,69301,6889628,100.5874
+Metro counties,2008,Registered Nurse,45,71964,7052886,102.0348
+Metro counties,2009,Registered Nurse,45,74875,7187934,104.1676
+Metro counties,2010,Registered Nurse,45,76975,7312698,105.2621
+Metro counties,2011,Registered Nurse,45,78917,7389003,106.8033
+Metro counties,2012,Registered Nurse,45,80717,7477351,107.9487
+Metro counties,2013,Registered Nurse,45,82897,7571517,109.4853
+Metro counties,2014,Registered Nurse,45,82682,7657213,107.9792
+Metro counties,2015,Registered Nurse,45,83229,7754557,107.3291
+Metro counties,2016,Registered Nurse,45,84810,7869448,107.7712
+Metro counties,2017,Registered Nurse,45,86646,7972179,108.6855
+Metro counties,2018,Registered Nurse,45,92201,8077218,114.1495
+Metro counties,2019,Registered Nurse,45,90972,8178478,111.2334
+Metro counties,2020,Registered Nurse,45,93103,8278052,112.4697
+Metro counties,2021,Registered Nurse,45,94010,8382959,112.1442
+Metro counties,2022,Registered Nurse,45,95402,8504231,112.1818
+Metro counties,2023,Registered Nurse,45,97784,8631409,113.2886
+Metro counties,2024,Registered Nurse,45,102733,8761216,117.2588
+Metro counties,2025,Registered Nurse,45,106847,8872110,120.4302
+Nonmetro counties,2000,Registered Nurse,55,14425,2084136,69.2133
+Nonmetro counties,2001,Registered Nurse,55,14856,2103109,70.6383
+Nonmetro counties,2002,Registered Nurse,55,14592,2118091,68.8922
+Nonmetro counties,2003,Registered Nurse,55,14666,2128039,68.9179
+Nonmetro counties,2004,Registered Nurse,55,14670,2141526,68.5026
+Nonmetro counties,2005,Registered Nurse,55,14767,2156287,68.4835
+Nonmetro counties,2006,Registered Nurse,55,15121,2179630,69.3742
+Nonmetro counties,2007,Registered Nurse,55,15519,2200944,70.5107
+Nonmetro counties,2008,Registered Nurse,55,15779,2225908,70.8879
+Nonmetro counties,2009,Registered Nurse,55,16055,2247462,71.4361
+Nonmetro counties,2010,Registered Nurse,55,16158,2258309,71.5491
+Nonmetro counties,2011,Registered Nurse,55,16418,2255667,72.7856
+Nonmetro counties,2012,Registered Nurse,55,16505,2246225,73.4788
+Nonmetro counties,2013,Registered Nurse,55,16714,2233270,74.8409
+Nonmetro counties,2014,Registered Nurse,55,17052,2224693,76.6488
+Nonmetro counties,2015,Registered Nurse,55,16905,2214190,76.3485
+Nonmetro counties,2016,Registered Nurse,55,16760,2210988,75.8032
+Nonmetro counties,2017,Registered Nurse,55,16779,2209312,75.9467
+Nonmetro counties,2018,Registered Nurse,55,17121,2207117,77.5718
+Nonmetro counties,2019,Registered Nurse,55,16505,2203192,74.914
+Nonmetro counties,2020,Registered Nurse,55,16336,2194501,74.4406
+Nonmetro counties,2021,Registered Nurse,55,16234,2188975,74.1626
+Nonmetro counties,2022,Registered Nurse,55,16625,2201172,75.5279
+Nonmetro counties,2023,Registered Nurse,55,16851,2211540,76.1958
+Nonmetro counties,2024,Registered Nurse,55,17533,2222890,78.8748
+Nonmetro counties,2025,Registered Nurse,55,18349,2235136,82.0934
+North Carolina,2000,Registered Nurse,100,72421,8081986,89.6079
+North Carolina,2001,Registered Nurse,100,74790,8209775,91.0987
+North Carolina,2002,Registered Nurse,100,74971,8324058,90.0654
+North Carolina,2003,Registered Nurse,100,76334,8418493,90.6742
+North Carolina,2004,Registered Nurse,100,77655,8542420,90.9052
+North Carolina,2005,Registered Nurse,100,79835,8685811,91.9143
+North Carolina,2006,Registered Nurse,100,82303,8890380,92.5753
+North Carolina,2007,Registered Nurse,100,84820,9090572,93.3055
+North Carolina,2008,Registered Nurse,100,87743,9278794,94.5629
+North Carolina,2009,Registered Nurse,100,90930,9435396,96.3712
+North Carolina,2010,Registered Nurse,100,93133,9571007,97.3074
+North Carolina,2011,Registered Nurse,100,95335,9644670,98.8473
+North Carolina,2012,Registered Nurse,100,97222,9723576,99.9858
+North Carolina,2013,Registered Nurse,100,99611,9804787,101.5943
+North Carolina,2014,Registered Nurse,100,99734,9881906,100.9259
+North Carolina,2015,Registered Nurse,100,100134,9968747,100.4479
+North Carolina,2016,Registered Nurse,100,101570,10080436,100.7595
+North Carolina,2017,Registered Nurse,100,103425,10181491,101.5814
+North Carolina,2018,Registered Nurse,100,109322,10284335,106.2995
+North Carolina,2019,Registered Nurse,100,107477,10381670,103.5257
+North Carolina,2020,Registered Nurse,100,109439,10472553,104.5008
+North Carolina,2021,Registered Nurse,100,110244,10571934,104.2799
+North Carolina,2022,Registered Nurse,100,112027,10705403,104.6453
+North Carolina,2023,Registered Nurse,100,114635,10842949,105.7231
+North Carolina,2024,Registered Nurse,100,120266,10984106,109.4909
+North Carolina,2025,Registered Nurse,100,125196,11107246,112.7156

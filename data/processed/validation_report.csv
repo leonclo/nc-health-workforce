@@ -1,0 +1,20 @@
+check,passed,violations,description
+county_fips_valid,True,0,Every county FIPS code is five digits and starts with the NC state code.
+county_coverage,True,0,Every year and profession covers all 100 NC counties.
+county_attributes_consistent,True,0,Each county FIPS code has one name and one rural-urban classification.
+counties_match_boundaries,True,0,The data and the boundary file contain the same county codes and names.
+boundaries_valid,True,0,"The boundary file has 100 valid county shapes inside North Carolina, in WGS 84."
+nonmetro_count_matches_sheps,True,0,The number of nonmetro counties equals the 55 that Sheps reports.
+unique_keys,True,0,"No county, year and profession combination appears more than once."
+panel_complete,True,0,"The panel has a row for every county, year and profession."
+no_missing_identifiers,True,0,"Identifiers, population and rural-urban class are never missing."
+missing_counts_flagged,True,0,A provider count is missing only where data_status is 'Not published'.
+missing_counts_match_source,True,0,Counts are missing only for whole years that Sheps does not publish.
+counts_nonnegative,True,0,No provider count is negative.
+population_positive,True,0,Every population denominator is greater than zero.
+population_consistent,True,0,Each county-year has the same population in every profession.
+density_correct,True,0,"Density equals providers / population x 10,000 and is missing where the count is."
+growth_undefined_only_from_zero,True,0,Workforce growth is missing only where the starting count is zero or unpublished.
+density_matches_sheps_county_rates,True,0,"Every county density matches the rate Sheps publishes, to rounding."
+county_sums_match_state_totals,True,0,County counts and populations sum to the published statewide totals.
+pooled_density_matches_state_rates,True,0,"Pooled statewide density matches the published statewide rate, to rounding."
