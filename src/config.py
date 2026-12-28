@@ -1,0 +1,45 @@
+"""Paths, source URLs and analysis scope shared by every pipeline step."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW_DIR = ROOT / "data" / "raw"
+PROCESSED_DIR = ROOT / "data" / "processed"
+GEOGRAPHY_DIR = ROOT / "data" / "geography"
+
+STATE_FIPS = "37"
+STATE_ABBR = "NC"
+STATE_NAME = "North Carolina"
+N_COUNTIES = 100
+
+# NC Health Professions Data System profession ids, as listed in the API's specialties.csv.
+PROFESSIONS = {
+    "023": "Physician",
+    "076": "Physician Assistant",
+    "016": "Nurse Practitioner",
+    "132": "Registered Nurse",
+    "004": "Dentist",
+    "131": "Psychologist",
+}
+
+# (start_year, end_year) windows for the county change summary.
+CHANGE_PERIODS = [(2000, 2025), (2015, 2025)]
+
+SHEPS_API_URL = "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply"
+RUCC_URL = "https://www.ers.usda.gov/media/5768/2023-rural-urban-continuum-codes.csv"
+COUNTY_BOUNDARIES_URL = "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_5m.zip"
+
+SHEPS_DIR = RAW_DIR / "sheps"
+RUCC_FILE = RAW_DIR / "usda" / "rucc_2023.csv"
+COUNTY_BOUNDARIES_FILE = RAW_DIR / "census" / "cb_2023_us_county_5m.zip"
+MANIFEST_FILE = RAW_DIR / "manifest.json"
+
+SHEPS_SOURCE_LINE = (
+    "Source: North Carolina Health Professions Data System, Program on Health Workforce "
+    "Research and Policy, Cecil G. Sheps Center for Health Services Research, University of "
+    "North Carolina at Chapel Hill."
+)
+INDEPENDENCE_NOTE = (
+    "This is an independent project. It is not affiliated with or endorsed by the Sheps Center "
+    "or the North Carolina health professional licensing boards."
+)
