@@ -46,7 +46,3 @@ SHEPS_SOURCE_LINE = (
     "Research and Policy, Cecil G. Sheps Center for Health Services Research, University of "
     "North Carolina at Chapel Hill."
 )
-INDEPENDENCE_NOTE = (
-    "This is an independent project. It is not affiliated with or endorsed by the Sheps Center "
-    "or the North Carolina health professional licensing boards."
-)
