@@ -1,0 +1,58 @@
+[
+  {
+    "file": "census/cb_2023_us_county_5m.zip",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_5m.zip",
+    "retrieved_at": "2026-12-28T23:18:19+00:00",
+    "bytes": 2987117,
+    "sha256": "13b2bcdd81fee8476220793dd1023c4f1d2887945b5f66eef52afa98c99d2485"
+  },
+  {
+    "file": "sheps/supply_004.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=county,state&profession_id=004",
+    "retrieved_at": "2026-12-28T23:18:15+00:00",
+    "bytes": 679715,
+    "sha256": "9a44eb9d954e0fa9f4ffb0d8dc8f53e813709ebf1d1bf43d098b28825a0dbd1c"
+  },
+  {
+    "file": "sheps/supply_016.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=county,state&profession_id=016",
+    "retrieved_at": "2026-12-28T23:18:12+00:00",
+    "bytes": 679199,
+    "sha256": "48d7da20809ca1832f70568be23825ab2f7ddfe1b880c265889a66fcdd0ebff6"
+  },
+  {
+    "file": "sheps/supply_023.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=county,state&profession_id=023",
+    "retrieved_at": "2026-12-28T23:18:09+00:00",
+    "bytes": 694692,
+    "sha256": "36221c79d112541532aa3c02ea7bbbb8c3d78b7337ced043edc81ac268346d59"
+  },
+  {
+    "file": "sheps/supply_076.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=county,state&profession_id=076",
+    "retrieved_at": "2026-12-28T23:18:10+00:00",
+    "bytes": 681715,
+    "sha256": "b6bc37da6ff18113ae63f05d805697bdeccbce55c28e9090af32b13b98262ba6"
+  },
+  {
+    "file": "sheps/supply_131.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=county,state&profession_id=131",
+    "retrieved_at": "2026-12-28T23:18:16+00:00",
+    "bytes": 682323,
+    "sha256": "02f0f64fcef2f62271b3b9469276e1d06820cb49eb2cb5b5fb2a947c7f9c7ddd"
+  },
+  {
+    "file": "sheps/supply_132.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=county,state&profession_id=132",
+    "retrieved_at": "2026-12-28T23:18:13+00:00",
+    "bytes": 701622,
+    "sha256": "c512e05fe79401da918ee662eba6d1727b37266189a22d08715f471d5b8b8708"
+  },
+  {
+    "file": "usda/rucc_2023.csv",
+    "url": "https://www.ers.usda.gov/media/5768/2023-rural-urban-continuum-codes.csv",
+    "retrieved_at": "2026-12-28T23:18:17+00:00",
+    "bytes": 629322,
+    "sha256": "ec455ee2a8bc5fc8e070575ea5bee7dce46fc6037f8c3449cbf56e8b45331fa7"
+  }
+]
