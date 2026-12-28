@@ -1,0 +1,2 @@
+# Generated data keeps LF line endings on every platform, so re-running the pipeline leaves no diff.
+data/** text eol=lf
