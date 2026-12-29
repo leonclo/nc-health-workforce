@@ -8,6 +8,8 @@ const target = join(repo, "web", "public", "data");
 const files = [
   "data/processed/workforce_county_year.csv",
   "data/processed/aggregate_trends.csv",
+  "data/processed/county_change_summary.csv",
+  "data/processed/region_trends.csv",
   "data/geography/nc_counties.geojson",
 ];
 
