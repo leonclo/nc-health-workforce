@@ -65,7 +65,7 @@ export default function CountyMap({ boundaries, rows, colorScale, outlines = [],
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label="County map of provider density"
+        aria-label="County map of provider density. The table of all counties gives the same figures."
       >
         {boundaries.features.map((feature) => {
           const fips = feature.properties.county_fips;

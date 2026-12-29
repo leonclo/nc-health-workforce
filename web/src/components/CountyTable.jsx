@@ -2,6 +2,8 @@ import { descending } from "d3";
 
 import { formatCount, formatDensity } from "../format.js";
 
+// A click anywhere on a row picks its county. The county's name is a button, so the keyboard and
+// screen readers can do the same: its click is the row's.
 export default function CountyTable({ rows, selectedFips, onSelect }) {
   const ranked = [...rows].sort((a, b) => descending(a.density, b.density));
 
@@ -32,7 +34,11 @@ export default function CountyTable({ rows, selectedFips, onSelect }) {
               onClick={() => onSelect(row.fips)}
             >
               <td>{row.density == null ? "–" : index + 1}</td>
-              <th scope="row">{row.county}</th>
+              <th scope="row">
+                <button type="button" aria-pressed={selectedFips.includes(row.fips)}>
+                  {row.county}
+                </button>
+              </th>
               <td>{row.ruralUrban}</td>
               <td className="numeric">{formatCount(row.providers)}</td>
               <td className="numeric">{formatCount(row.population)}</td>

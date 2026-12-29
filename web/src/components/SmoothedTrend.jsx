@@ -130,6 +130,10 @@ export default function SmoothedTrend({
     return onPlot ? y(point.smoothed) : undefined;
   };
   const near = nearestLine(faint, pointer, heightOf);
+  // The chart in words, for screen readers: where each curve ends.
+  const readout = curves
+    .map(({ name, points }) => `${name} ${points.at(-1).smoothed.toFixed(2)}×`)
+    .join(", ");
   // The estimated stretch runs from the last published year before a gap to the first after it.
   const aroundGap = (points) =>
     points.filter(
@@ -142,7 +146,7 @@ export default function SmoothedTrend({
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label="Smoothed trend"
+        aria-label={`Growth from ${startYear} to ${year}, as a multiple of ${startYear}: ${readout}`}
         {...followPointer(x, setPointer)}
         onClick={() => near && onPick(near.fips)}
         onContextMenu={hideOnRightClick(near, () => onHide(near.fips))}

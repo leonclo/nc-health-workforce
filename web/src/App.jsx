@@ -136,7 +136,12 @@ function Dashboard({ data }) {
   const countiesWithNone = yearRows.filter((row) => row.providers === 0).length;
   // A year with no published count shows a dash. The label stays the same, so the tiles keep
   // their size as the year changes.
-  const tile = (value) => (published ? value : <abbr title="Not published">—</abbr>);
+  const unpublished = (
+    <abbr title="Not published" aria-label="Not published">
+      —
+    </abbr>
+  );
+  const tile = (value) => (published ? value : unpublished);
   // A finding sets up the selections that show it. Changing any of them by hand lets go of the
   // finding, so its map rings and chart highlight go too.
   const showFinding = (id) => {
@@ -424,7 +429,7 @@ function Dashboard({ data }) {
 function Tile({ value, label }) {
   return (
     <div className="tile">
-      <h2>{value}</h2>
+      <strong>{value}</strong>
       <span>{label}</span>
     </div>
   );

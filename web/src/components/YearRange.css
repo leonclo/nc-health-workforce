@@ -90,6 +90,19 @@
   background: radial-gradient(circle, var(--surface) 4.5px, var(--accent) 5px) padding-box;
 }
 
+/* Keyboard focus is shown on the thumb that has it, not around the whole track. */
+.year-track input:focus-visible {
+  outline: none;
+}
+
+.year-track input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.year-track input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
 /* A finger needs a larger area than a mouse pointer. */
 @media (pointer: coarse) {
   .year-track {

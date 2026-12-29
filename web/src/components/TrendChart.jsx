@@ -57,7 +57,7 @@ export const hideOnRightClick = (near, hide) => (event) => {
 export function HiddenCounties({ count, onRestore }) {
   if (!count) return null;
   return (
-    <p className="hidden-counties">
+    <p className="hidden-counties" role="status">
       {count} hidden
       <button type="button" onClick={onRestore}>
         Restore
@@ -170,6 +170,11 @@ export default function TrendChart({
   const focusBand = shownBand?.find((row) => row.year === focusYear);
   const valueIn = (rows, at = focusYear) => rows.find((row) => row.year === at).density;
 
+  // The chart in words, for screen readers: each line's value in the year in focus.
+  const readout = series
+    .map(({ name, rows }) => `${name} ${formatDensity(valueIn(rows))}`)
+    .join(", ");
+
   const heightOf = ({ rows }) => (drawable(valueIn(rows)) ? y(valueIn(rows)) : undefined);
   const near = nearestLine(faint, pointer, heightOf);
 
@@ -179,7 +184,7 @@ export default function TrendChart({
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label="Providers per 10,000 residents over time"
+        aria-label={`Providers per 10,000 residents in ${focusYear}: ${readout}`}
         {...followPointer(x, setPointer)}
         onClick={() => near && onPick(near.rows[0].fips)}
         onContextMenu={hideOnRightClick(near, () => onHide(near.rows[0].fips))}

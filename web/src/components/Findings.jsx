@@ -8,6 +8,10 @@ export default function Findings({ findings, views, activeId, onSelect }) {
   return (
     <section className="findings">
       <h2>Findings</h2>
+      {/* Read out by screen readers when a finding is chosen, as the text below changes silently. */}
+      <p className="visually-hidden" role="status">
+        {activeId && views.get(activeId).text}
+      </p>
       <div className="finding-cards">
         {findings.map(({ id, title }, index) => (
           <button
