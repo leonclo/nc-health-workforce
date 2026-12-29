@@ -4,7 +4,7 @@
 
 | Source | What it provides | Retrieved |
 |---|---|---|
-| [NC Health Professions Data System](https://nchealthworkforce.unc.edu/) (Sheps Center, UNC-Chapel Hill) | Provider counts and population by county and for the state, 2000–2025 | 28 Dec 2026 |
+| [NC Health Professions Data System](https://nchealthworkforce.unc.edu/) (Sheps Center, UNC-Chapel Hill) | Provider counts and population by county, by AHEC region and for the state, 2000–2025 | 28 and 29 Dec 2026 |
 | [USDA ERS Rural-Urban Continuum Codes, 2023](https://www.ers.usda.gov/data-products/rural-urban-continuum-codes) | Metro/nonmetro classification of each county | 28 Dec 2026 |
 | [US Census Bureau cartographic boundary files, 2023](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | County boundaries, FIPS codes and names | 28 Dec 2026 |
 
@@ -12,7 +12,8 @@ Exact URLs, retrieval times and checksums are in `data/raw/manifest.json`.
 
 The workforce data comes from the same public data service that powers the
 [Download Data](https://nchealthworkforce.unc.edu/downloaddata/) page on the Sheps site. The
-pipeline makes one request per profession.
+pipeline makes two requests per profession: one for counties and the state, one for regions.
+Each county's AHEC region comes from the county map file behind the Sheps supply tool.
 
 ### Reuse of the Sheps data
 
@@ -81,12 +82,15 @@ classification gives the same 55.
      word "County" ignored) and attach FIPS codes. An unmatched county stops the pipeline.
    - Reshape to one row per county, year and profession.
    - Give every county-year its population (see "Missing, zero and suppressed values").
+   - Read the AHEC region Sheps assigns to each county.
 3. **Transform** (`src/transform.py`).
    - Join the rural-urban class to each county. An unclassified county stops the pipeline.
    - Calculate density, year-over-year changes, and changes over 2000–2025 and 2015–2025.
    - Calculate pooled densities for the state and for metro and nonmetro counties.
+   - Calculate density for the nine NC AHEC regions from the regional totals Sheps publishes.
+     Sheps assigns counties to regions, so these totals are not built here from county rows.
 4. **Export** (`src/pipeline.py`). Write the CSV files and the county GeoJSON.
-5. **Validate** (`src/validate.py`). Re-read the exported files and run 19 checks. A failed check
+5. **Validate** (`src/validate.py`). Re-read the exported files and run 22 checks. A failed check
    stops the pipeline with a non-zero exit code.
 
 Every join declares its expected cardinality (`validate="many_to_one"` or `"one_to_one"`), so an

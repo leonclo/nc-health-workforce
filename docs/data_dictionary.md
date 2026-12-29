@@ -76,6 +76,21 @@ reconciled against. One row per year and profession (156 rows).
 | `population` | integer | Published statewide population. Empty where the count is. |
 | `sheps_rate_per_10k` | decimal | Published statewide rate per 10,000, to two decimals. |
 
+## `data/processed/region_trends.csv`
+
+Density for the nine North Carolina AHEC regions, from the regional totals Sheps publishes. One
+row per region, year and profession: 9 × 26 × 6 = 1,404 rows. The regions cover the whole state:
+their counts and populations sum to the statewide totals.
+
+| Column | Type | Description |
+|---|---|---|
+| `region` | text | AHEC region as Sheps names it, such as `Eastern` or `Wake AHEC`. |
+| `year`, `profession` | | As above. |
+| `provider_count` | integer | Published regional count. Empty for physicians in 2020 and 2021. |
+| `population` | integer | Published regional population. Empty where the count is. |
+| `providers_per_10k` | decimal | `provider_count / population × 10,000`. |
+| `sheps_rate_per_10k` | decimal | Published regional rate per 10,000, to two decimals. |
+
 ## `data/processed/validation_report.csv`
 
 One row per data quality check from the latest pipeline run.
@@ -99,6 +114,7 @@ Boundaries of the 100 NC counties, from the Census Bureau's 2023 cartographic bo
 | `rucc_2023` | integer | USDA 2023 Rural-Urban Continuum Code. |
 | `rucc_description` | text | USDA's description of the code. |
 | `rural_urban` | text | `Metro` or `Nonmetro`. |
+| `ahec_region` | text | The county's AHEC region, as assigned by Sheps. Matches `region` in `region_trends.csv`. |
 
 ## `data/raw/manifest.json`
 
