@@ -76,3 +76,10 @@ def test_state_totals_keep_only_state_rows():
     totals = clean.clean_state_totals(sheps)
     assert totals["profession"].tolist() == ["Physician"]
     assert "region" not in totals.columns
+
+
+def test_region_totals_keep_only_region_rows():
+    sheps = sheps_rows(geography_type=["ahec", "county"], region=["Eastern", "Alamance"])
+    totals = clean.clean_region_totals(sheps)
+    assert totals["region"].tolist() == ["Eastern"]
+    assert pd.isna(totals.loc[0, "provider_count"])

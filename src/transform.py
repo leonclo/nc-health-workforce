@@ -179,3 +179,16 @@ def aggregate_trends(panel: pd.DataFrame) -> pd.DataFrame:
         "providers_per_10k",
     ]
     return trends[columns].sort_values(["profession", "area", "year"], ignore_index=True)
+
+
+def region_trends(region_totals: pd.DataFrame) -> pd.DataFrame:
+    """Yearly density by profession for each AHEC region.
+
+    Sheps assigns counties to regions and publishes the regional totals, so these are its
+    totals with density added, not sums built here from the county rows.
+    """
+    density = providers_per_10k(region_totals["provider_count"], region_totals["population"])
+    position = region_totals.columns.get_loc("sheps_rate_per_10k")
+    trends = region_totals.copy()
+    trends.insert(position, "providers_per_10k", density)
+    return trends

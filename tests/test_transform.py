@@ -171,3 +171,19 @@ def test_aggregate_trends_reports_state_and_rural_urban_groups():
         "Nonmetro counties": 2.5,
         "North Carolina": 4.0,
     }
+
+
+def test_region_trends_add_density_and_keep_unpublished_years_missing():
+    totals = pd.DataFrame(
+        {
+            "region": ["Eastern", "Eastern"],
+            "year": [2019, 2020],
+            "profession": ["Physician", "Physician"],
+            "provider_count": pd.array([50, pd.NA], dtype="Int64"),
+            "population": pd.array([100_000, pd.NA], dtype="Int64"),
+            "sheps_rate_per_10k": [5.0, None],
+        }
+    )
+    trends = transform.region_trends(totals)
+    assert trends.loc[0, "providers_per_10k"] == 5.0
+    assert pd.isna(trends.loc[1, "providers_per_10k"])

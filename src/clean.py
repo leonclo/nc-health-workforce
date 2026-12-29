@@ -7,7 +7,7 @@ import geopandas as gpd
 import pandas as pd
 
 from src import config
-from src.acquire import sheps_file
+from src.acquire import sheps_file, sheps_region_file
 
 METRO_MAX_RUCC = 3  # USDA codes 1-3 are metro counties, 4-9 are nonmetro.
 
@@ -45,9 +45,22 @@ def load_rural_urban() -> pd.DataFrame:
     )
 
 
+def load_county_regions() -> pd.DataFrame:
+    """The AHEC region Sheps assigns to each NC county."""
+    features = json.loads(config.COUNTY_REGIONS_FILE.read_text(encoding="utf-8"))["features"]
+    properties = pd.DataFrame([feature["properties"] for feature in features])
+    return pd.DataFrame(
+        {
+            "county_fips": properties["FIPS_integ"].astype(str),
+            "ahec_region": properties["ahec"],
+        }
+    )
+
+
 def load_sheps() -> pd.DataFrame:
-    """Every county and state row downloaded from the Sheps API, as published."""
-    frames = [pd.DataFrame(json.loads(sheps_file(pid).read_text())) for pid in config.PROFESSIONS]
+    """Every county, state and region row downloaded from the Sheps API, as published."""
+    files = [path(pid) for path in (sheps_file, sheps_region_file) for pid in config.PROFESSIONS]
+    frames = [pd.DataFrame(json.loads(file.read_text())) for file in files]
     raw = pd.concat(frames, ignore_index=True)
     return pd.DataFrame(
         {
@@ -127,3 +140,10 @@ def clean_state_totals(sheps: pd.DataFrame) -> pd.DataFrame:
     state_rows = sheps[sheps["geography_type"] == "state"]
     columns = ["year", "profession", "provider_count", "population", "sheps_rate_per_10k"]
     return state_rows[columns].sort_values(["profession", "year"], ignore_index=True)
+
+
+def clean_region_totals(sheps: pd.DataFrame) -> pd.DataFrame:
+    """Totals for each AHEC region exactly as Sheps publishes them."""
+    region_rows = sheps[sheps["geography_type"] == config.REGION_TYPE]
+    columns = ["region", "year", "profession", "provider_count", "population", "sheps_rate_per_10k"]
+    return region_rows[columns].sort_values(["profession", "region", "year"], ignore_index=True)
