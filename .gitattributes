@@ -1,2 +1,3 @@
-# Generated data keeps LF line endings on every platform, so re-running the pipeline leaves no diff.
-data/** text eol=lf
+# Text files keep LF line endings on every platform, so re-running the pipeline or the site's
+# formatter leaves no diff.
+* text=auto eol=lf
