@@ -1,0 +1,67 @@
+/* The findings section: five cards to choose from and the text of the one chosen. */
+.findings {
+  margin: 16px 0;
+}
+
+.finding-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.finding {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+}
+
+.finding strong {
+  color: var(--muted);
+}
+
+.finding[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+/* The prompt and every finding's text are stacked in one spot and only the current one is visible.
+   The spot is therefore as tall as the longest text, and choosing a finding moves nothing. */
+.finding-detail {
+  display: grid;
+}
+
+.finding-detail > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.finding-detail > .current {
+  visibility: visible;
+}
+
+/* The chart a finding points at. A shadow, not a border, so nothing moves. */
+.card-focus {
+  background: var(--surface);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.finding-text {
+  max-width: 80ch;
+  margin: 0 0 4px;
+  line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+  .finding-cards {
+    grid-template-columns: 1fr;
+  }
+}
