@@ -1,25 +1,31 @@
 // The findings shown as cards under the charts. Each has a title, the profession it is about, and
 // a build(data) function that returns what is needed to show it:
 //   text       the finding in words, with every number worked out here from the data
-//   focus      the chart that shows it best, "growth" or "trend", which is highlighted
+//   focus      optional: the chart that shows it best, "growth" or "trend", which is highlighted
 //   picks      comparison keys to switch on (see comparisons.js)
 //   compared   optional other professions to draw beside this one
-//   headcount  optional: split the profession into headcount, population and their ratio
+//   measure    optional measure to switch to, when it is not density (see measures.js)
 //   startYear  optional first year of the charts, when it is not the first year of the data
-//   highlight  optional group of counties to ring on the map, as { key, color, fips }
+//   highlights optional groups of counties to ring on the map, each { key, color, fips }
 import { descending, format, least, median } from "d3";
 
 import { ALL, areaKey, countyKey, METRO_AREAS, SPREAD } from "./comparisons.js";
 import { formatDensity } from "./format.js";
+import { formatPercent } from "./measures.js";
 
 // The shorter of the two periods in the pipeline's county change summary.
 const RECENT = "2015-2025";
 const [RECENT_START, RECENT_END] = RECENT.split("-").map(Number);
 const HIGHLIGHT_COLOR = "#bd63c5";
+const SECOND_HIGHLIGHT_COLOR = "#be8100";
+// The p-value at or below which the pipeline calls clustering significant.
+const SIGNIFICANT = 0.05;
 
 const signed = format("+.1f");
 const percent = (value) => `${signed(value)}%`;
 const ratio = format(".1f");
+const index = format(".2f");
+const pValue = format(".3~f");
 const listed = (items) => new Intl.ListFormat("en-GB").format(items);
 const plural = (profession) => `${profession.toLowerCase()}s`;
 const inYear = (rows, year) => rows.find((row) => row.year === year);
@@ -143,13 +149,15 @@ export const FINDINGS = [
       return {
         focus: "growth",
         startYear: RECENT_START,
-        headcount: true,
+        measure: "headcount",
         picks: [countyKey(example.fips)],
-        highlight: {
-          key: "finding",
-          color: HIGHLIGHT_COLOR,
-          fips: new Set(outgrown.map((row) => row.fips)),
-        },
+        highlights: [
+          {
+            key: "finding",
+            color: HIGHLIGHT_COLOR,
+            fips: new Set(outgrown.map((row) => row.fips)),
+          },
+        ],
         text:
           `In ${outgrown.length} counties, ringed on the map, physicians per 10,000 residents fell ` +
           `between ${RECENT_START} and ${RECENT_END}: ${count((row) => row.ruralUrban === "Nonmetro")} ` +
@@ -159,6 +167,81 @@ export const FINDINGS = [
           `${slower.length} it rose but population rose faster, as in ${example.county} County ` +
           `(physicians ${percent(example.workforceGrowth)}, population ` +
           `${percent(example.populationGrowth)}).`,
+      };
+    },
+  },
+  {
+    id: "profile",
+    title: "More physicians are female, and more are 65 or older",
+    profession: "Physician",
+    build(data) {
+      const [first, last] = span(data);
+      const statewide = (profession, year) => inYear(data.stateTrends.get(profession), year);
+      const [start, end] = [statewide("Physician", first), statewide("Physician", last)];
+      const times = (field) => ratio(end[field] / start[field]);
+      const rose = (field) =>
+        data.professions.filter(
+          (name) => statewide(name, last)[field] > statewide(name, first)[field],
+        );
+      const count = (names) =>
+        names.length === data.professions.length
+          ? `all ${names.length} professions`
+          : `${names.length} of the ${data.professions.length} professions`;
+      return {
+        focus: "growth",
+        measure: "female",
+        picks: [],
+        text:
+          `In ${first}, ${formatPercent(start.femalePct)} of North Carolina's physicians were ` +
+          `female; in ${last}, ${formatPercent(end.femalePct)}. There were about ` +
+          `${times("femaleCount")} times as many female physicians in ${last} as in ${first}, ` +
+          `against ${times("providers")} times as many physicians in all. The share aged 65 or ` +
+          `older went from ${formatPercent(start.age65Pct)} to ${formatPercent(end.age65Pct)}. ` +
+          `Between those years the share female rose in ${count(rose("femalePct"))} and the ` +
+          `share 65 or older in ${count(rose("age65Pct"))}.`,
+      };
+    },
+  },
+  {
+    id: "clusters",
+    title: "Psychologist density clusters on the map",
+    profession: "Psychologist",
+    build(data) {
+      const [, last] = span(data);
+      const tested = (profession) =>
+        data.clustering.get(profession).filter((row) => row.pValue != null);
+      const significant = (rows) => rows.filter((row) => row.pValue <= SIGNIFICANT);
+      const inLast = (profession) => inYear(data.clustering.get(profession), last);
+      const result = (row) => `${index(row.moransI)} (p = ${pValue(row.pValue)})`;
+      const own = inLast("Psychologist");
+      const others = data.professions.filter((name) => name !== "Psychologist").flatMap(tested);
+      const local = data.clusters.get("Psychologist").get(last);
+      const cluster = (label) => local.filter((row) => row.cluster === label);
+      const [high, low] = [cluster("High-high"), cluster("Low-low")];
+      const names = (rows) => listed(rows.map((row) => row.county));
+      const ring = (key, color, rows) => ({
+        key,
+        color,
+        fips: new Set(rows.map((row) => row.fips)),
+      });
+      return {
+        picks: [],
+        highlights: [
+          ring("high-cluster", HIGHLIGHT_COLOR, high),
+          ring("low-cluster", SECOND_HIGHLIGHT_COLOR, low),
+        ],
+        text:
+          `Counties with many psychologists per resident tend to lie next to each other. Moran's I ` +
+          `is near 0 when neighboring counties are no more alike than chance and rises towards 1 ` +
+          `as like sits beside like. For psychologists in ${last} it was ${result(own)}, from ` +
+          `${own.permutations} random reshuffles of the map, and it was significant in ` +
+          `${significant(tested("Psychologist")).length} of ${tested("Psychologist").length} ` +
+          `years. A county-by-county version of the test puts ${high.length} counties in a ` +
+          `high cluster (${names(high)}), ringed in purple, and ${low.length} in a low cluster ` +
+          `(${names(low)}), ringed in amber. For the other ${data.professions.length - 1} ` +
+          `professions the index was significant in ${significant(others).length} of ` +
+          `${others.length} years tested; for physicians in ${last} it was ` +
+          `${result(inLast("Physician"))}.`,
       };
     },
   },
