@@ -1,0 +1,290 @@
+/* The sidebar's folding groups and what goes in them: rows to pick, the profession list, the
+   county search and slots, and the shortcut buttons. */
+
+.compare {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+
+.compare-group {
+  width: 100%;
+}
+
+/* --target is the least height and width of anything here that can be clicked or tapped. */
+.compare,
+.compare-group {
+  --target: 24px;
+}
+
+.pick,
+.county-search,
+.shortcut,
+.compare-clear {
+  min-height: var(--target);
+}
+
+/* A group's header: the info icon, the title, then its state and a chevron. */
+
+.compare-group summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: var(--target);
+  font-size: 0.85rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.compare-group summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The chevron points right while the group is folded and down while it is open. */
+.compare-group summary::after {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px;
+  content: "";
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+}
+
+.compare-group[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.group-title {
+  flex: 1;
+}
+
+.group-state {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.group-state i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* The info icon. It is small, so the area around it takes the pointer too. */
+
+.info {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  cursor: help;
+  background: none;
+  border: 0;
+}
+
+.info::before {
+  position: absolute;
+  inset: calc((15px - var(--target)) / 2);
+  content: "";
+}
+
+.info svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Placed against the window by the Info component, so the sidebar cannot clip it. */
+.info span {
+  position: fixed;
+  z-index: 10;
+  display: none;
+  width: 220px;
+  padding: 8px 10px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.info:hover span,
+.info:focus span {
+  display: block;
+}
+
+/* A row to pick: a swatch, a name and a value. It is pressed while its line is on the charts. */
+
+.picks {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+}
+
+.pick i {
+  width: 10px;
+  height: 10px;
+  background: var(--hairline);
+  border-radius: 3px;
+}
+
+.pick span {
+  color: var(--muted);
+}
+
+.pick strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.pick[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.pick:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* A slot nothing is in yet. */
+.pick.slot-empty {
+  display: block;
+  color: var(--axis);
+  cursor: default;
+  background: none;
+  border-style: dashed;
+}
+
+/* A profession: its radio button and name, then the square that adds it to the charts. */
+
+.profession-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+
+.compare-group .option {
+  grid-template-columns: auto 1fr;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.option input {
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.option:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.also {
+  display: grid;
+  place-items: center;
+  width: max(28px, var(--target));
+  padding: 0;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+}
+
+.also i {
+  width: 10px;
+  height: 10px;
+  background: var(--hairline);
+  border-radius: 3px;
+}
+
+.also[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.also:disabled {
+  cursor: default;
+}
+
+/* Counties: the search box, then shortcuts as a caption over three buttons of equal width. */
+
+.county-search {
+  width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px 4px;
+}
+
+.shortcuts span {
+  grid-column: 1 / -1;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.shortcut {
+  padding: 3px 0;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--muted);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+}
+
+.shortcut[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.compare-clear {
+  justify-self: start;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* A finger needs a larger area than a mouse pointer. */
+@media (pointer: coarse) {
+  .compare,
+  .compare-group {
+    --target: 44px;
+  }
+}

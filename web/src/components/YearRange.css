@@ -1,0 +1,98 @@
+/* The two-thumb year slider. Two range inputs lie on top of each other; only their thumbs take
+   the pointer, so both can be dragged. */
+.year-range {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* --thumb is the size of the area that takes the pointer. The circle drawn inside it stays 14px
+   across: the rest is a transparent border. */
+.year-track {
+  --thumb: 24px;
+  --thumb-border: calc((var(--thumb) - 14px) / 2);
+
+  position: relative;
+  height: var(--thumb);
+}
+
+/* The track, and on it the stretch between the two years. */
+.year-track::before,
+.year-track i {
+  position: absolute;
+  top: calc(var(--thumb) / 2 - 1px);
+  height: 2px;
+  content: "";
+  background: var(--axis);
+  border-radius: 1px;
+}
+
+.year-track::before {
+  right: var(--thumb-border);
+  left: var(--thumb-border);
+}
+
+.year-track i {
+  background: var(--accent);
+}
+
+.year-track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: var(--thumb);
+  margin: 0;
+  pointer-events: none;
+  appearance: none;
+  background: none;
+}
+
+.year-track input::-webkit-slider-runnable-track {
+  height: var(--thumb);
+  background: none;
+}
+
+.year-track input::-moz-range-track {
+  background: none;
+}
+
+/* The last year is a closed circle and the first an open one, as on the charts. */
+.year-track input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  pointer-events: auto;
+  cursor: pointer;
+  appearance: none;
+  background: var(--accent) padding-box;
+  border: var(--thumb-border) solid transparent;
+  border-radius: 50%;
+}
+
+.year-track input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  pointer-events: auto;
+  cursor: pointer;
+  background: var(--accent) padding-box;
+  border: var(--thumb-border) solid transparent;
+  border-radius: 50%;
+}
+
+.year-track .year-start::-webkit-slider-thumb {
+  background: radial-gradient(circle, var(--surface) 4.5px, var(--accent) 5px) padding-box;
+}
+
+.year-track .year-start::-moz-range-thumb {
+  background: radial-gradient(circle, var(--surface) 4.5px, var(--accent) 5px) padding-box;
+}
+
+/* A finger needs a larger area than a mouse pointer. */
+@media (pointer: coarse) {
+  .year-track {
+    --thumb: 44px;
+  }
+}
