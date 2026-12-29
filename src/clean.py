@@ -5,11 +5,18 @@ import re
 
 import geopandas as gpd
 import pandas as pd
+import shapely
 
 from src import config
 from src.acquire import sheps_file, sheps_region_file
 
 METRO_MAX_RUCC = 3  # USDA codes 1-3 are metro counties, 4-9 are nonmetro.
+# NAD83 / North Carolina, in metres: lengths, areas and distances are measured in this projection.
+PROJECTED_CRS = "EPSG:32119"
+# An urban area counts as inside the state only if at least this much of it is, in square metres.
+MIN_URBAN_PART_M2 = 1_000_000
+# How far a line or outline may move when it is simplified for the map layers, in metres.
+DISPLAY_TOLERANCE_M = 250
 
 
 def normalize_county_name(name: str) -> str:
@@ -26,6 +33,56 @@ def load_counties() -> gpd.GeoDataFrame:
     counties = counties.rename(columns={"GEOID": "county_fips", "NAME": "county_name"})
     counties = counties[["county_fips", "county_name", "geometry"]].to_crs("EPSG:4326")
     return counties.sort_values("county_fips", ignore_index=True)
+
+
+def clip_to_state(layer: gpd.GeoDataFrame, counties: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """The part of each feature that lies inside North Carolina, in the projected CRS."""
+    state = counties.to_crs(PROJECTED_CRS).union_all()
+    # Where a shape only touches the state line, clipping leaves stray points and lines: dropped.
+    clipped = gpd.clip(layer.to_crs(PROJECTED_CRS), state, keep_geom_type=True)
+    return clipped.sort_index().reset_index(drop=True)
+
+
+def load_interstates(counties: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Interstate highways inside NC, one row per route, from the Census TIGER roads file."""
+    roads = gpd.read_file(config.ROADS_FILE)
+    interstates = roads[roads["RTTYP"] == "I"]
+    # TIGER spells the routes "I- 40" and, once, "I- -285".
+    route = interstates["FULLNAME"].str.replace(r"^I-[\s-]*", "I-", regex=True)
+    routes = interstates.assign(route=route).dissolve("route").reset_index()
+    routes["geometry"] = routes.geometry.line_merge()
+    return clip_to_state(routes[["route", "geometry"]], counties)
+
+
+def load_urban_areas(counties: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """The parts inside NC of the 2020 Census urban areas of 50,000 people or more.
+
+    population_2020 is that of the whole urban area, including any part in another state.
+    """
+    listed = json.loads(config.URBAN_POPULATION_FILE.read_text(encoding="utf-8"))["features"]
+    population = pd.DataFrame([feature["attributes"] for feature in listed])
+    population = population[population["POP100"] >= config.URBAN_MIN_POPULATION]
+    areas = gpd.read_file(config.URBAN_AREAS_FILE).merge(
+        population, left_on="GEOID20", right_on="GEOID", validate="one_to_one"
+    )
+    areas = areas.rename(columns={"GEOID20": "urban_area_id", "NAME20": "urban_area_name"})
+    areas["population_2020"] = areas["POP100"].astype(int)
+    columns = ["urban_area_id", "urban_area_name", "population_2020", "geometry"]
+    inside = clip_to_state(areas[columns], counties).dissolve("urban_area_id", as_index=False)
+    # An urban area of a neighbouring state can overlap the simplified state line by a sliver.
+    return inside[inside.area >= MIN_URBAN_PART_M2].reset_index(drop=True)[columns]
+
+
+def for_display(layer: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """A layer simplified for drawing on the county map, in WGS 84.
+
+    Outlines run clockwise, as in the county file: the site's map library (D3) reads a
+    counterclockwise outline as everything outside the shape.
+    """
+    simplified = layer.copy()
+    shapes = simplified.geometry.simplify(DISPLAY_TOLERANCE_M)
+    simplified["geometry"] = shapely.orient_polygons(shapes.values, exterior_cw=True)
+    return simplified.to_crs("EPSG:4326")
 
 
 def load_rural_urban() -> pd.DataFrame:
@@ -72,6 +129,13 @@ def load_sheps() -> pd.DataFrame:
             "provider_count": raw["total"].astype("Int64"),
             "population": raw["population"].astype("Int64"),
             "sheps_rate_per_10k": raw["provider_rate"],
+            # The make-up of each group as published: shares between 0 and 1, and how many
+            # providers have no sex or race on record.
+            "female_share": raw["percent_female"],
+            "age_65_plus_share": raw["percent_age"],
+            "underrepresented_minority_share": raw["percent_underrepresented"],
+            "sex_missing_count": raw["sex_na"].astype("Int64"),
+            "race_missing_count": raw["race_na"].astype("Int64"),
         }
     )
 
@@ -147,3 +211,31 @@ def clean_region_totals(sheps: pd.DataFrame) -> pd.DataFrame:
     region_rows = sheps[sheps["geography_type"] == config.REGION_TYPE]
     columns = ["region", "year", "profession", "provider_count", "population", "sheps_rate_per_10k"]
     return region_rows[columns].sort_values(["profession", "region", "year"], ignore_index=True)
+
+
+def clean_workforce_profile(sheps: pd.DataFrame, counties: pd.DataFrame) -> pd.DataFrame:
+    """The published make-up of the workforce: one row per area, year and profession.
+
+    An area is a county, an AHEC region or the state. Counties get their Census FIPS code and
+    canonical name; the other areas keep the name Sheps gives them.
+    """
+    geography = sheps["geography_type"].replace({config.REGION_TYPE: "region"})
+    rows = sheps.assign(geography_type=geography)
+    is_county = rows["geography_type"] == "county"
+    county_rows = add_county_fips(rows[is_county], counties).rename(columns={"county_name": "area"})
+    other_rows = rows[~is_county].rename(columns={"region": "area"}).assign(county_fips=pd.NA)
+    columns = [
+        "geography_type",
+        "area",
+        "county_fips",
+        "year",
+        "profession",
+        "provider_count",
+        "female_share",
+        "age_65_plus_share",
+        "underrepresented_minority_share",
+        "sex_missing_count",
+        "race_missing_count",
+    ]
+    profile = pd.concat([county_rows[columns], other_rows[columns]])
+    return profile.sort_values(["profession", "geography_type", "area", "year"], ignore_index=True)
