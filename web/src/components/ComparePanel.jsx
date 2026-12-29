@@ -199,7 +199,7 @@ function SpreadCard({ spread, year, picks, onToggle, oneArea, headcount }) {
   return (
     <Group
       title="Spread across counties"
-      info="The first row adds the median county as a dotted line and shades the middle half of counties. The second draws every county as a faint line. Every county counts once, whatever its population."
+      info="The first row adds the median county as a dotted line and shades the middle half of counties. The second draws every county as a faint line: click a line on a chart to compare that county, or right-click it to hide it. Every county counts once, whatever its population."
       active={picks.filter(({ key }) => key === SPREAD || key === ALL)}
     >
       <PickButton

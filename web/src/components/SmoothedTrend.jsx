@@ -7,11 +7,13 @@ import {
   Axes,
   FAINT,
   HEIGHT,
+  HiddenCounties,
+  hideOnRightClick,
   MARGIN,
   nearestLine,
   PICKED_OUT,
-  pointerOn,
   PointerLabel,
+  pointerOn,
   WIDTH,
   Y_RANGE,
 } from "./TrendChart.jsx";
@@ -55,9 +57,19 @@ function growthScale(values) {
 // names the field of the rows to plot (density when absent). The chart runs from startYear to
 // year and every line is indexed to startYear: an open circle marks that start, a closed one the end.
 // background: every county at once, drawn faintly behind the lines, as { name, label, color,
-// measure, counties } groups. The one under the pointer is picked out and named, and a click
-// passes it to onPick.
-export default function SmoothedTrend({ lines, background = [], onPick, startYear, year }) {
+// measure, counties } groups. The one under the pointer is picked out and named: a click passes
+// it to onPick and a right-click to onHide. hiddenCount says how many are hidden, and onRestore
+// brings them back.
+export default function SmoothedTrend({
+  lines,
+  background = [],
+  onPick,
+  onHide,
+  hiddenCount,
+  onRestore,
+  startYear,
+  year,
+}) {
   const [pointer, setPointer] = useState(null);
 
   // Smoothing every county is the slow part, so it is redone only when what is drawn changes,
@@ -126,6 +138,7 @@ export default function SmoothedTrend({ lines, background = [], onPick, startYea
 
   return (
     <div className="smoothed">
+      {background.length > 0 && <HiddenCounties count={hiddenCount} onRestore={onRestore} />}
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
@@ -133,6 +146,7 @@ export default function SmoothedTrend({ lines, background = [], onPick, startYea
         onMouseMove={(event) => setPointer(pointerOn(event, x))}
         onMouseLeave={() => setPointer(null)}
         onClick={() => near && onPick(near.fips)}
+        onContextMenu={hideOnRightClick(near, () => onHide(near.fips))}
         style={{ cursor: near ? "pointer" : undefined }}
       >
         <Axes x={x} y={y} ticks={indexTicks(y.domain())} unit="×" />

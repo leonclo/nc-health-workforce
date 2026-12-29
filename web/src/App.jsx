@@ -55,6 +55,8 @@ function Dashboard({ data }) {
   const [year, setYear] = useState(data.years.at(-1));
   // Every comparison switched on: counties, metro/nonmetro, regions, county spread. See comparisons.js.
   const [picks, setPicks] = useState([]);
+  // Counties taken out of the faint all-counties lines, by FIPS code.
+  const [hidden, setHidden] = useState([]);
   // The finding being shown, if any. See findings.js.
   const [findingId, setFindingId] = useState(null);
 
@@ -77,8 +79,8 @@ function Dashboard({ data }) {
   // With a second profession or the headcount split on, the charts draw one area at a time.
   const oneArea = drawsOneArea(profession, compared, headcount);
   const chart = useMemo(
-    () => chartLines({ data, profession, compared, headcount, picks, spread }),
-    [data, profession, compared, headcount, picks, spread],
+    () => chartLines({ data, profession, compared, headcount, picks, spread, hidden }),
+    [data, profession, compared, headcount, picks, spread, hidden],
   );
   const selectedFips = pickedFips(picks);
   // Each finding's text and selections, worked out once from the data.
@@ -114,6 +116,7 @@ function Dashboard({ data }) {
     setStartYear(view.startYear ?? data.years[0]);
     setYear(data.years.at(-1));
     setPicks(view.picks.reduce(togglePick, []));
+    setHidden([]);
   };
   const changePicks = (change) => {
     setFindingId(null);
@@ -146,6 +149,21 @@ function Dashboard({ data }) {
     changePicks((current) => (oneArea ? toggleOnlyPick : togglePick)(current, key));
   };
   const toggleCounty = (fips) => togglePickKey(countyKey(fips));
+  const hideCounty = (fips) => {
+    setFindingId(null);
+    setHidden((current) => [...current, fips]);
+  };
+  const clearComparisons = () => {
+    changePicks([]);
+    setHidden([]);
+  };
+  // What both charts need to pick a county's faint line, hide it and bring the hidden ones back.
+  const countyLines = {
+    onPick: toggleCounty,
+    onHide: hideCounty,
+    hiddenCount: hidden.length,
+    onRestore: () => setHidden([]),
+  };
   // Shared by every group of the sidebar.
   const compareProps = {
     picks,
@@ -203,7 +221,7 @@ function Dashboard({ data }) {
               onCompare={toggleCompared}
               onHeadcount={toggleHeadcount}
             />
-            <ComparePanel {...compareProps} onClear={() => changePicks([])} />
+            <ComparePanel {...compareProps} onClear={clearComparisons} />
           </section>
         </div>
         <div className="content-left">
@@ -226,12 +244,7 @@ function Dashboard({ data }) {
             <section className={cardClass("growth")}>
               <h2>Growth since {startYear}</h2>
               <p className="hint">{chart.growth.hint}</p>
-              <SmoothedTrend
-                {...chart.growth}
-                onPick={toggleCounty}
-                startYear={startYear}
-                year={year}
-              />
+              <SmoothedTrend {...chart.growth} {...countyLines} startYear={startYear} year={year} />
             </section>
             <section className={cardClass("trend")}>
               <h2>
@@ -241,7 +254,7 @@ function Dashboard({ data }) {
               <TrendChart
                 {...chart.trend}
                 band={chart.band}
-                onPick={toggleCounty}
+                {...countyLines}
                 startYear={startYear}
                 year={year}
               />

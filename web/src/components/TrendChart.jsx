@@ -37,6 +37,27 @@ export function nearestLine(lines, pointer, heightOf) {
   return near && gap(near) <= REACH ? near : null;
 }
 
+// A right-click on the faint line picked out hides it. Anywhere else, the browser's own menu opens.
+export const hideOnRightClick = (near, hide) => (event) => {
+  if (!near) return;
+  event.preventDefault();
+  hide();
+};
+
+// Shown while counties are hidden: how many, and a way to bring them back. It sits in the corner
+// of the chart's card, beside the title, so that appearing moves nothing.
+export function HiddenCounties({ count, onRestore }) {
+  if (!count) return null;
+  return (
+    <p className="hidden-counties">
+      {count} hidden
+      <button type="button" onClick={onRestore}>
+        Restore
+      </button>
+    </p>
+  );
+}
+
 // The name and value of the line picked out, beside the pointer.
 export function PointerLabel({ x, y, children }) {
   const onRight = x > WIDTH / 2;
@@ -90,8 +111,19 @@ export function Axes({ x, y, ticks, unit = "" }) {
 // a shaded range behind the lines. Both come from comparisons.js. The chart runs from startYear
 // to year: an open circle marks where each line starts and a closed one the year in focus.
 // background: every county at once, drawn faintly behind the lines, as { name, color, counties }
-// groups. The one under the pointer is picked out and named, and a click passes it to onPick.
-export default function TrendChart({ lines, band, background = [], onPick, startYear, year }) {
+// groups. The one under the pointer is picked out and named: a click passes it to onPick and a
+// right-click to onHide. hiddenCount says how many are hidden, and onRestore brings them back.
+export default function TrendChart({
+  lines,
+  band,
+  background = [],
+  onPick,
+  onHide,
+  hiddenCount,
+  onRestore,
+  startYear,
+  year,
+}) {
   const [pointer, setPointer] = useState(null);
 
   const shown = (rows) => rows.filter((row) => row.year >= startYear && row.year <= year);
@@ -135,6 +167,7 @@ export default function TrendChart({ lines, band, background = [], onPick, start
 
   return (
     <div className="trend">
+      {background.length > 0 && <HiddenCounties count={hiddenCount} onRestore={onRestore} />}
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
@@ -142,6 +175,7 @@ export default function TrendChart({ lines, band, background = [], onPick, start
         onMouseMove={(event) => setPointer(pointerOn(event, x))}
         onMouseLeave={() => setPointer(null)}
         onClick={() => near && onPick(near.rows[0].fips)}
+        onContextMenu={hideOnRightClick(near, () => onHide(near.rows[0].fips))}
         style={{ cursor: near ? "pointer" : undefined }}
       >
         <Axes x={x} y={y} />

@@ -219,10 +219,12 @@ function areaRows(data, profession, pick) {
 // lines are { name, color, rows, dashed, measure }, where measure names the field of the rows to
 // plot when it is not density. background is every county at once, to draw faintly behind the
 // lines: a list of { name, label, color, measure, counties }, with the rows of each county.
-// hint is the chart's subtitle.
-export function chartLines({ data, profession, compared, headcount, picks, spread }) {
+// hint is the chart's subtitle. hidden: the counties, by FIPS code, left out of that background.
+export function chartLines({ data, profession, compared, headcount, picks, spread, hidden }) {
   const picked = (wanted) => picks.some(({ key }) => key === wanted);
-  const counties = [...group(data.byProfession.get(profession), (row) => row.fips).values()];
+  const counties = [...group(data.byProfession.get(profession), (row) => row.fips)]
+    .filter(([fips]) => !hidden.includes(fips))
+    .map(([, rows]) => rows);
   const everyCounty = [{ name: "All counties", color: CLOUD_COLOR, counties }];
 
   if (!drawsOneArea(profession, compared, headcount)) {
