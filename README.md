@@ -186,7 +186,10 @@ count, and confirm the check catches it. Results of the latest run are in
   (each line smoothed and indexed to the first year shown) and a trend chart share one sidebar: a
   year range, the profession, and comparisons with metro and nonmetro counties, AHEC regions,
   single counties or all 100 at once. Five findings, calculated from the data when the page
-  loads, each set up the view that shows them.
+  loads, each set up the view that shows them. With all counties drawn, a right-click on a
+  county's line hides it. The address bar always holds the current view, so a link to it can be
+  copied and reopened. The layout adapts to a phone, and the controls and the county table work
+  from the keyboard.
 
   ```bash
   cd web
