@@ -6,6 +6,14 @@ from src import config
 
 COUNTY_PROFESSION = ["county_fips", "profession"]
 MEASURES = ["provider_count", "providers_per_10k", "population"]
+# Each segment of the workforce Sheps reports a share for, and the count of providers with that
+# characteristic not on record. A share is of the providers whose characteristic is on record;
+# age is on record for everyone.
+PROFILE_SEGMENTS = {
+    "female": "sex_missing_count",
+    "age_65_plus": None,
+    "underrepresented_minority": "race_missing_count",
+}
 
 
 def providers_per_10k(provider_count: pd.Series, population: pd.Series) -> pd.Series:
@@ -192,3 +200,38 @@ def region_trends(region_totals: pd.DataFrame) -> pd.DataFrame:
     trends = region_totals.copy()
     trends.insert(position, "providers_per_10k", density)
     return trends
+
+
+def profile_status(provider_count: pd.Series, min_providers: int) -> pd.Series:
+    """Why a group's make-up is or is not published, from its provider count."""
+    status = pd.Series("Reported", index=provider_count.index)
+    status[(provider_count < min_providers).fillna(False)] = "Suppressed"
+    status[(provider_count == 0).fillna(False)] = "No providers"
+    status[provider_count.isna()] = "Not published"
+    return status
+
+
+def workforce_profile(
+    profile: pd.DataFrame, min_providers: int = config.PROFILE_MIN_PROVIDERS
+) -> pd.DataFrame:
+    """Shares as percentages, with the headcount of each segment worked out from its share.
+
+    Sheps publishes each share to four decimals, so a segment's headcount is exact for a group
+    of fewer than 10,000 providers and within a few providers above that. Nothing is filled in:
+    where Sheps withholds a share, the percentage and the headcount stay missing.
+    """
+    result = profile[
+        ["geography_type", "area", "county_fips", "year", "profession", "provider_count"]
+    ].copy()
+    counts = {}
+    for segment, missing in PROFILE_SEGMENTS.items():
+        share = profile[f"{segment}_share"].astype("Float64")
+        on_record = profile["provider_count"] - (profile[missing] if missing else 0)
+        result[f"{segment}_pct"] = (share * 100).round(2)
+        counts[f"{segment}_count"] = (on_record.astype("Float64") * share).round().astype("Int64")
+    result[["sex_missing_count", "race_missing_count"]] = profile[
+        ["sex_missing_count", "race_missing_count"]
+    ]
+    result = result.assign(**counts)
+    result["profile_status"] = profile_status(profile["provider_count"], min_providers)
+    return result
