@@ -68,6 +68,20 @@ but population rose faster, as in Iredell County (physicians +3.7%, population +
 Statewide, population grew 11.4% over the period: 14.4% in metro counties and 0.9% in nonmetro
 counties.
 
+**6. The make-up of each profession has shifted.** The share of physicians who are female rose
+from 21.9% in 2000 to 39.8% in 2025, and of dentists from 15.6% to 40.3%. The share aged 65 or
+older rose in all six professions, for physicians from 7.1% to 13.5% and for psychologists from
+5.5% to 24.3%. The share from an underrepresented minority also rose in all six, most for nurse
+practitioners (7.4% to 21.3%). Race is not on record for 26.0% of psychologists, so their
+figure is uncertain.
+
+**7. Only psychologist density clusters geographically.** Moran's I, which is near 0 when
+neighboring counties are no more alike than chance, was 0.17 for psychologists in 2025 (p = 0.012
+from 999 permutations) and significant in 23 of 26 years, with a high cluster of Chatham, Durham,
+Orange and Wake counties. For the other five professions it was significant in 2 of 128
+profession-years; for physicians it was 0.01 (p = 0.27). Counties with many physicians per
+resident are not, as a rule, next to each other.
+
 These are descriptive results. They do not show why density differs or changed.
 
 ## Data sources
@@ -77,6 +91,7 @@ These are descriptive results. They do not show why density differs or changed.
 | [NC Health Professions Data System](https://nchealthworkforce.unc.edu/), Sheps Center, UNC-Chapel Hill | Provider counts and population by county, AHEC region and year |
 | [USDA ERS Rural-Urban Continuum Codes, 2023](https://www.ers.usda.gov/data-products/rural-urban-continuum-codes) | Metro and nonmetro classification |
 | [US Census Bureau cartographic boundary files, 2023](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | County boundaries, FIPS codes and names |
+| [US Census Bureau TIGER/Line roads, 2023](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html), and 2020 urban areas | Interstates and urban areas of at least 50,000 people |
 
 Counts are active, licensed professionals as of October 31 each year, placed in the county of
 their primary practice location. Definitions, profession-specific notes and reuse terms are in
@@ -93,6 +108,12 @@ their primary practice location. Definitions, profession-specific notes and reus
 - **Missing, zero and suppressed values are kept distinct.** Physician counts for 2020 and 2021
   are not published by the source and are left blank, never interpolated. A zero is a reported
   zero. The source suppresses nothing.
+- **Workforce profile.** The shares of each profession that are female, 65 or older and from an
+  underrepresented minority are kept as published. They are withheld for any county with fewer
+  than 5 providers, and those stay blank.
+- **Spatial pattern.** GeoPandas finds which counties border each other. Moran's I of county
+  density, with a seeded permutation test, measures whether similar counties lie together, and a
+  local version labels clusters.
 - **Change** is measured year over year and across 2000–2025 and 2015–2025. Percentage growth
   from a starting count of zero is left undefined.
 
@@ -102,8 +123,9 @@ their primary practice location. Definitions, profession-specific notes and reus
 flowchart LR
     A[acquire.py<br>download sources] --> B[clean.py<br>FIPS codes, tidy tables]
     B --> C[transform.py<br>density, change, aggregates]
-    C --> D[pipeline.py<br>export CSV and GeoJSON]
-    D --> E[validate.py<br>22 data checks]
+    C --> S[spatial.py<br>neighbors, Moran's I]
+    S --> D[pipeline.py<br>export CSV and GeoJSON]
+    D --> E[validate.py<br>32 data checks]
 ```
 
 ```
@@ -112,13 +134,14 @@ flowchart LR
 │   ├── acquire.py       downloads raw files and records their provenance
 │   ├── clean.py         standardizes counties and reshapes to tidy tables
 │   ├── transform.py     density, change over time, pooled aggregates
+│   ├── spatial.py       county neighbors, Moran's I, urban share and interstates
 │   ├── validate.py      data quality and reconciliation checks
 │   └── pipeline.py      runs every step in order
 ├── tests/               unit tests and checks on the published data
 ├── data/
 │   ├── raw/             downloads (not tracked) and manifest.json (tracked)
 │   ├── processed/       output tables
-│   └── geography/       county boundaries
+│   └── geography/       county boundaries, map layers and the neighbor table
 ├── notebooks/           exploratory analysis
 ├── docs/                methodology, data dictionary, Tableau walkthrough
 └── web/                 interactive site (React, D3)
@@ -133,7 +156,13 @@ flowchart LR
 | `data/processed/aggregate_trends.csv` | 468 | Pooled density for the state, metro and nonmetro counties |
 | `data/processed/sheps_state_totals.csv` | 156 | Published statewide totals, for reconciliation |
 | `data/processed/region_trends.csv` | 1,404 | Density for the nine AHEC regions, from published regional totals |
-| `data/geography/nc_counties.geojson` | 100 | County boundaries with rural-urban class and AHEC region |
+| `data/processed/workforce_profile.csv` | 17,160 | Share female, 65 or older and underrepresented minority, by county, region and state |
+| `data/processed/spatial_summary.csv` | 156 | Moran's I of county density for each profession and year |
+| `data/processed/spatial_clusters.csv` | 15,600 | Each county's local result: high cluster, low cluster, outlier or none |
+| `data/geography/nc_counties.geojson` | 100 | County boundaries with rural-urban class, AHEC region, urban share and interstate length |
+| `data/geography/nc_interstates.geojson` | 22 | Interstate routes inside the state |
+| `data/geography/nc_urban_areas.geojson` | 20 | 2020 Census urban areas of at least 50,000 people |
+| `data/geography/county_neighbors.csv` | 492 | Pairs of counties that share a border |
 
 Every column is described in [docs/data_dictionary.md](docs/data_dictionary.md).
 
@@ -157,8 +186,8 @@ checksum of the files behind the committed data.
 
 ## Validation
 
-The pipeline re-reads its exported files and runs 22 checks. It exits with an error if any fail.
-All 22 pass on the committed data:
+The pipeline re-reads its exported files and runs 32 checks. It exits with an error if any fail.
+All 32 pass on the committed data:
 
 - **Coverage and keys:** 100 counties in every year and profession, valid five-digit FIPS codes,
   no duplicate county-year-profession rows, and county codes and names that match the boundary
@@ -171,22 +200,30 @@ All 22 pass on the committed data:
   statewide totals in all 154 published profession-years, and so do the nine regional totals.
   Counties grouped by their AHEC region sum exactly to each published regional total.
   The 55 nonmetro counties match the number Sheps reports.
+- **Workforce profile:** every share is between 0 and 100, is missing only for a group of fewer
+  than 5 providers or an unpublished year, and is given back by the headcount worked out from it.
+- **Spatial statistics:** the neighbor table is symmetric and leaves no county alone, Moran's I
+  is recalculated by a second route for every profession and year, and a county is labelled as
+  part of a cluster only where its test is significant.
 
-The 70 automated tests also plant an error for each check, such as a duplicated row or a negative
+The 104 automated tests also plant an error for each check, such as a duplicated row or a negative
 count, and confirm the check catches it. Results of the latest run are in
 [data/processed/validation_report.csv](data/processed/validation_report.csv).
 
 ## Exploring the results
 
 - **Notebook:** [notebooks/exploratory_analysis.ipynb](notebooks/exploratory_analysis.ipynb)
-  covers distributions, trends, rural-urban gaps, outliers and missing data.
+  covers distributions, trends, rural-urban gaps, outliers, missing data, the make-up of each
+  profession and spatial clustering.
 - **Tableau:** [docs/tableau_guide.md](docs/tableau_guide.md) is a step-by-step guide to building
   the dashboard, with the calculated fields and values to check them against.
 - **Interactive site:** a single-page React and D3 app in `web/`. A county map, a growth chart
   (each line smoothed and indexed to the first year shown) and a trend chart share one sidebar: a
-  year range, the profession, and comparisons with metro and nonmetro counties, AHEC regions,
-  single counties or all 100 at once. Five findings, calculated from the data when the page
-  loads, each set up the view that shows them. With all counties drawn, a right-click on a
+  year range, the profession, the measure (density, headcount and population, or the share of a
+  profession that is female, 65 or older or from an underrepresented minority), and comparisons
+  with metro and nonmetro counties, AHEC regions, single counties or all 100 at once. Interstates
+  and urban areas can be drawn over the map. Seven findings, calculated from the data when the
+  page loads, each set up the view that shows them. With all counties drawn, a right-click on a
   county's line hides it. The address bar always holds the current view, so a link to it can be
   copied and reopened. The layout adapts to a phone, and the controls and the county table work
   from the keyboard.
