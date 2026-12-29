@@ -43,19 +43,26 @@ function PickButton({ picks, onToggle, pickKey, value, label, disabled }) {
   );
 }
 
+// The width an info text needs beside its icon: its own width in the CSS, with padding and air.
+const TIP_ROOM = 260;
+
 // An info icon (the Feather "info" glyph) that shows its text on hover or keyboard focus.
 // It sits in a group's header, so its click is kept from folding the group.
 function Info({ text }) {
   // The text is placed against the window, because the sidebar would clip it: to the left of the
   // icon and level with it, or hung from the icon's bottom edge when the icon is low in the window.
+  // Where there is no room on the left, as on a phone, it goes under or over the icon instead.
   const place = (event) => {
     const icon = event.currentTarget.getBoundingClientRect();
-    const tip = event.currentTarget.lastElementChild.style;
+    const tip = event.currentTarget.lastElementChild;
     const { clientWidth, clientHeight } = document.documentElement;
     const low = icon.top > clientHeight / 2;
-    tip.right = `${clientWidth - icon.left + 8}px`;
-    tip.top = low ? "auto" : `${icon.top}px`;
-    tip.bottom = low ? `${clientHeight - icon.bottom}px` : "auto";
+    const beside = icon.left > TIP_ROOM;
+    const [top, bottom] = beside ? [icon.top, icon.bottom] : [icon.bottom + 6, icon.top - 6];
+    tip.style.right = beside ? `${clientWidth - icon.left + 8}px` : "auto";
+    tip.style.left = beside ? "auto" : `${icon.left}px`;
+    tip.style.top = low ? "auto" : `${top}px`;
+    tip.style.bottom = low ? `${clientHeight - bottom}px` : "auto";
   };
   return (
     <button

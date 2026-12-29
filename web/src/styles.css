@@ -151,7 +151,7 @@ header p {
   gap: 24px;
   align-items: baseline;
   max-width: 200px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   padding: 10px 2px 15px 15px;
   overflow-y: auto;
   border-left: 1px solid var(--unc-light);
@@ -173,13 +173,6 @@ header p {
   background: var(--surface);
   border: 1px solid var(--axis);
   border-radius: 6px;
-}
-
-/* A finger needs a larger area than a mouse pointer. */
-@media (pointer: coarse) {
-  .copy-link {
-    min-height: 44px;
-  }
 }
 
 /* County map: the title, legend and hint lie over the corners of the map's own card. */
@@ -453,8 +446,128 @@ footer {
   color: var(--muted);
 }
 
+/* Touch and small screens. Nothing below applies to a desktop window used with a mouse. */
+
+/* A finger needs a larger area than a mouse pointer. */
+@media (pointer: coarse) {
+  .copy-link {
+    min-height: 44px;
+  }
+}
+
+/* The two charts stack, with the rule between them above the second instead of beside it. */
 @media (max-width: 800px) {
   .charts {
     grid-template-columns: 1fr;
+  }
+
+  .charts > .card + .card {
+    border-top: 1px solid var(--unc-light);
+    border-left: 0;
+  }
+}
+
+/* The tiles go under the title, sharing the width. */
+@media (max-width: 900px) {
+  .header-rows {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-left: 0;
+  }
+}
+
+/* Phones: one column, with the sidebar as an ordinary block above the map. */
+@media (max-width: 767px) {
+  main {
+    padding: 10px 12px;
+  }
+
+  h1 {
+    font-size: 1.3rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  .tile {
+    padding: 10px;
+  }
+
+  .content {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .controls {
+    position: static;
+    max-width: none;
+    max-height: none;
+    padding: 12px 0;
+    overflow-y: visible;
+    border-bottom: 1px solid var(--unc-light);
+    border-left: 0;
+  }
+
+  /* The map's title, legend and hint take rows of their own instead of lying over the map. */
+  .card-map {
+    padding: 12px 0;
+  }
+
+  .card-desc,
+  .card-map .hint,
+  .map > .legend {
+    position: static;
+  }
+
+  .card-map .hint {
+    width: auto;
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .map > .legend {
+    grid-template-columns: repeat(3, auto);
+    gap: 2px 12px;
+    justify-content: start;
+    width: auto;
+    margin-top: 8px;
+    font-size: 0.8rem;
+  }
+
+  .card-inner {
+    padding: 0;
+  }
+
+  /* Two rows of legend entries are kept free instead of four. */
+  .charts .legend {
+    min-height: calc(2 * 1.3em + 6px);
+  }
+
+  /* The table drops its two least needed columns: class and residents. */
+  :is(th, td):nth-child(3),
+  :is(th, td):nth-child(5) {
+    display: none;
+  }
+
+  th,
+  td {
+    padding: 8px 6px;
+  }
+}
+
+/* A chart is drawn at one size and scaled to fit, so on a narrow screen its axis text is enlarged
+   to stay readable. The labels may then reach into the page's margin. */
+@media (max-width: 520px) {
+  .charts svg {
+    overflow: visible;
+  }
+
+  .tick {
+    font-size: 16px;
   }
 }
