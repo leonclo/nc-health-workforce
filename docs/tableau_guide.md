@@ -254,7 +254,7 @@ straight across:
    **Hide Indicator**.
 
 Set consistent colors: click **Color > Edit Colors**, select **Metro**, click the color swatch and
-enter `#257de0`; select **Nonmetro** and enter `#f47230`. Use these two colors for metro and
+enter `#00b894`; select **Nonmetro** and enter `#f47230`. Use these two colors for metro and
 nonmetro in every sheet so the dashboard needs only one legend.
 
 Right-click the vertical axis, choose **Edit Axis**, and confirm **Include zero** is ticked. Set
