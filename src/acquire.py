@@ -35,6 +35,9 @@ def sources() -> list[tuple[str, Path]]:
         (config.COUNTY_REGIONS_URL, config.COUNTY_REGIONS_FILE),
         (config.RUCC_URL, config.RUCC_FILE),
         (config.COUNTY_BOUNDARIES_URL, config.COUNTY_BOUNDARIES_FILE),
+        (config.ROADS_URL, config.ROADS_FILE),
+        (config.URBAN_AREAS_URL, config.URBAN_AREAS_FILE),
+        (config.URBAN_POPULATION_URL, config.URBAN_POPULATION_FILE),
     ]
 
 

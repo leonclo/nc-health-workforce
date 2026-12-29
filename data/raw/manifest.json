@@ -1,10 +1,31 @@
 [
   {
+    "file": "census/cb_2020_us_ua20_corrected_500k.zip",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_ua20_corrected_500k.zip",
+    "retrieved_at": "2026-12-29T18:31:38+00:00",
+    "bytes": 9442001,
+    "sha256": "261489199f7c6038e009dcb9e7443cb7a8864f727b6f70ea10c5b155aa1da538"
+  },
+  {
     "file": "census/cb_2023_us_county_5m.zip",
     "url": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_5m.zip",
     "retrieved_at": "2026-12-28T23:18:19+00:00",
     "bytes": 2987117,
     "sha256": "13b2bcdd81fee8476220793dd1023c4f1d2887945b5f66eef52afa98c99d2485"
+  },
+  {
+    "file": "census/tl_2023_37_prisecroads.zip",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2023/PRISECROADS/tl_2023_37_prisecroads.zip",
+    "retrieved_at": "2026-12-29T18:31:37+00:00",
+    "bytes": 10313006,
+    "sha256": "b9050bb00a118d7eb3bbf902414de9261f65e6b71542b0731c16de4b9d0cc1c0"
+  },
+  {
+    "file": "census/urban_area_population_2020.json",
+    "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Urban/MapServer/6/query?where=POP100%3E%3D50000&outFields=GEOID,NAME,POP100&returnGeometry=false&orderByFields=GEOID&f=json",
+    "retrieved_at": "2026-12-29T18:31:40+00:00",
+    "bytes": 44342,
+    "sha256": "6815e882cbadfcac3adf3e85cd2441052f1796ca522c789644f0d57e44d9f5aa"
   },
   {
     "file": "sheps/county_regions.json",
