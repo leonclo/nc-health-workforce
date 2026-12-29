@@ -6,6 +6,7 @@ import SectionLink from "./SectionLink.jsx";
 import {
   Axes,
   FAINT,
+  followPointer,
   HEIGHT,
   HiddenCounties,
   hideOnRightClick,
@@ -13,7 +14,6 @@ import {
   nearestLine,
   PICKED_OUT,
   PointerLabel,
-  pointerOn,
   WIDTH,
   Y_RANGE,
 } from "./TrendChart.jsx";
@@ -143,8 +143,7 @@ export default function SmoothedTrend({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label="Smoothed trend"
-        onMouseMove={(event) => setPointer(pointerOn(event, x))}
-        onMouseLeave={() => setPointer(null)}
+        {...followPointer(x, setPointer)}
         onClick={() => near && onPick(near.fips)}
         onContextMenu={hideOnRightClick(near, () => onHide(near.fips))}
         style={{ cursor: near ? "pointer" : undefined }}

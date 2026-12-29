@@ -228,7 +228,8 @@ header p {
   border: 1px solid var(--axis);
   border-radius: 6px;
   box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
-  transform: translate(12px, 12px);
+  /* A little away from the pointer, on whichever side it is placed. */
+  margin: 12px;
 }
 
 .tooltip span {
@@ -299,6 +300,11 @@ header p {
 
 .charts h2 {
   margin: 16px 0 3px;
+}
+
+/* A finger moving sideways across a chart moves its year; moving up or down scrolls the page. */
+.charts svg {
+  touch-action: pan-y;
 }
 
 /* Room for four rows of legend entries, so adding a comparison does not move the page. */

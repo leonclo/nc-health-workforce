@@ -36,6 +36,14 @@ function RingFilter({ level }) {
 // [{ key, color, fips, level }] from comparisons.js.
 export default function CountyMap({ boundaries, rows, colorScale, outlines = [], onSelect }) {
   const [pointer, setPointer] = useState(null);
+  // The tooltip follows a mouse over a county, or opens where a finger touches one. In the right
+  // half of the map it opens to the left of the pointer, so it stays on the page.
+  const follow = (fips) => (event) => {
+    const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    const place = x > box.width / 2 ? { right: box.width - x } : { left: x };
+    setPointer({ fips, place: { ...place, top: y } });
+  };
 
   // A conformal conic projection centered on the state keeps county shapes undistorted.
   const path = useMemo(() => {
@@ -69,11 +77,9 @@ export default function CountyMap({ boundaries, rows, colorScale, outlines = [],
               fill={fill(row)}
               className="county"
               onClick={() => onSelect(fips)}
-              onMouseMove={(event) => {
-                const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
-                setPointer({ fips, x: event.clientX - box.left, y: event.clientY - box.top });
-              }}
-              onMouseLeave={() => setPointer(null)}
+              onPointerDown={follow(fips)}
+              onPointerMove={follow(fips)}
+              onPointerLeave={(event) => event.pointerType === "mouse" && setPointer(null)}
             />
           );
         })}
@@ -99,7 +105,7 @@ export default function CountyMap({ boundaries, rows, colorScale, outlines = [],
       </svg>
 
       {hovered && (
-        <div className="tooltip" style={{ left: pointer.x, top: pointer.y }}>
+        <div className="tooltip" style={pointer.place}>
           <strong>
             {hovered.county} County · {hovered.ruralUrban}
           </strong>

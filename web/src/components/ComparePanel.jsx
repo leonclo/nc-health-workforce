@@ -46,8 +46,8 @@ function PickButton({ picks, onToggle, pickKey, value, label, disabled }) {
 // The width an info text needs beside its icon: its own width in the CSS, with padding and air.
 const TIP_ROOM = 260;
 
-// An info icon (the Feather "info" glyph) that shows its text on hover or keyboard focus.
-// It sits in a group's header, so its click is kept from folding the group.
+// An info icon (the Feather "info" glyph) that shows its text on hover or focus. A click or tap
+// focuses it, and because it sits in a group's header, the click is kept from folding the group.
 function Info({ text }) {
   // The text is placed against the window, because the sidebar would clip it: to the left of the
   // icon and level with it, or hung from the icon's bottom edge when the icon is low in the window.
@@ -69,7 +69,10 @@ function Info({ text }) {
       type="button"
       className="info"
       aria-label={text}
-      onClick={(event) => event.preventDefault()}
+      onClick={(event) => {
+        event.preventDefault();
+        event.currentTarget.focus();
+      }}
       onMouseEnter={place}
       onFocus={place}
     >

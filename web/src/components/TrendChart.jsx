@@ -17,13 +17,21 @@ export const PICKED_OUT = { fill: "none", stroke: "#191919", strokeWidth: 1.5 };
 const REACH = 14;
 
 // Where the pointer is on a chart: the nearest year, and its height in the chart's own units.
-export function pointerOn(event, x) {
+function pointerOn(event, x) {
   const box = event.currentTarget.getBoundingClientRect();
   return {
     year: Math.round(x.invert(((event.clientX - box.left) / box.width) * WIDTH)),
     y: ((event.clientY - box.top) / box.height) * HEIGHT,
   };
 }
+
+// The props that make a chart follow the pointer: a mouse while it is over the chart, and a
+// finger while it is down. A finger's last place is kept after it lifts, so the legend can be read.
+export const followPointer = (x, setPointer) => ({
+  onPointerDown: (event) => setPointer(pointerOn(event, x)),
+  onPointerMove: (event) => setPointer(pointerOn(event, x)),
+  onPointerLeave: (event) => event.pointerType === "mouse" && setPointer(null),
+});
 
 // Of the faint lines, the one nearest the pointer, if any is within reach. heightOf gives a
 // line's height at the pointer's year, or undefined where it has none.
@@ -172,8 +180,7 @@ export default function TrendChart({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label="Providers per 10,000 residents over time"
-        onMouseMove={(event) => setPointer(pointerOn(event, x))}
-        onMouseLeave={() => setPointer(null)}
+        {...followPointer(x, setPointer)}
         onClick={() => near && onPick(near.rows[0].fips)}
         onContextMenu={hideOnRightClick(near, () => onHide(near.rows[0].fips))}
         style={{ cursor: near ? "pointer" : undefined }}
