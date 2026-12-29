@@ -47,7 +47,7 @@ practice location there.
 |---|---|---|---|
 | Physician | 19.7 | 26.8 | 29,778 |
 | Physician Assistant | 2.3 | 9.0 | 9,978 |
-| Nurse Practitioner | 2.1 | 13.4 | 14,880 |
+| Nurse Practitioner | 2.0 | 13.4 | 14,880 |
 | Registered Nurse | 89.6 | 112.7 | 125,196 |
 | Dentist | 4.0 | 5.8 | 6,467 |
 | Psychologist | 1.8 | 2.3 | 2,507 |
@@ -74,7 +74,7 @@ These are descriptive results. They do not show why density differs or changed.
 
 | Source | Used for |
 |---|---|
-| [NC Health Professions Data System](https://nchealthworkforce.unc.edu/), Sheps Center, UNC-Chapel Hill | Provider counts and population by county and year |
+| [NC Health Professions Data System](https://nchealthworkforce.unc.edu/), Sheps Center, UNC-Chapel Hill | Provider counts and population by county, AHEC region and year |
 | [USDA ERS Rural-Urban Continuum Codes, 2023](https://www.ers.usda.gov/data-products/rural-urban-continuum-codes) | Metro and nonmetro classification |
 | [US Census Bureau cartographic boundary files, 2023](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) | County boundaries, FIPS codes and names |
 
@@ -103,7 +103,7 @@ flowchart LR
     A[acquire.py<br>download sources] --> B[clean.py<br>FIPS codes, tidy tables]
     B --> C[transform.py<br>density, change, aggregates]
     C --> D[pipeline.py<br>export CSV and GeoJSON]
-    D --> E[validate.py<br>19 data checks]
+    D --> E[validate.py<br>22 data checks]
 ```
 
 ```
@@ -132,7 +132,8 @@ flowchart LR
 | `data/processed/county_change_summary.csv` | 1,200 | Change per county and profession over two periods |
 | `data/processed/aggregate_trends.csv` | 468 | Pooled density for the state, metro and nonmetro counties |
 | `data/processed/sheps_state_totals.csv` | 156 | Published statewide totals, for reconciliation |
-| `data/geography/nc_counties.geojson` | 100 | County boundaries with rural-urban class |
+| `data/processed/region_trends.csv` | 1,404 | Density for the nine AHEC regions, from published regional totals |
+| `data/geography/nc_counties.geojson` | 100 | County boundaries with rural-urban class and AHEC region |
 
 Every column is described in [docs/data_dictionary.md](docs/data_dictionary.md).
 
@@ -156,8 +157,8 @@ checksum of the files behind the committed data.
 
 ## Validation
 
-The pipeline re-reads its exported files and runs 19 checks. It exits with an error if any fail.
-All 19 pass on the committed data:
+The pipeline re-reads its exported files and runs 22 checks. It exits with an error if any fail.
+All 22 pass on the committed data:
 
 - **Coverage and keys:** 100 counties in every year and profession, valid five-digit FIPS codes,
   no duplicate county-year-profession rows, and county codes and names that match the boundary
@@ -167,10 +168,11 @@ All 19 pass on the committed data:
 - **Missing data:** counts are missing only where the source withholds an entire year.
 - **Reconciliation with published figures:** all 15,400 reported county densities match the rate
   Sheps publishes, to rounding. County counts and populations sum exactly to the published
-  statewide totals in all 154 published profession-years. The 55 nonmetro counties match the
-  number Sheps reports.
+  statewide totals in all 154 published profession-years, and so do the nine regional totals.
+  Counties grouped by their AHEC region sum exactly to each published regional total.
+  The 55 nonmetro counties match the number Sheps reports.
 
-The 62 automated tests also plant an error for each check, such as a duplicated row or a negative
+The 70 automated tests also plant an error for each check, such as a duplicated row or a negative
 count, and confirm the check catches it. Results of the latest run are in
 [data/processed/validation_report.csv](data/processed/validation_report.csv).
 
@@ -180,8 +182,11 @@ count, and confirm the check catches it. Results of the latest run are in
   covers distributions, trends, rural-urban gaps, outliers and missing data.
 - **Tableau:** [docs/tableau_guide.md](docs/tableau_guide.md) is a step-by-step guide to building
   the dashboard, with the calculated fields and values to check them against.
-- **Interactive site:** a single-page React and D3 app in `web/` with a county map, trend chart
-  and ranked table.
+- **Interactive site:** a single-page React and D3 app in `web/`. A county map, a growth chart
+  (each line smoothed and indexed to the first year shown) and a trend chart share one sidebar: a
+  year range, the profession, and comparisons with metro and nonmetro counties, AHEC regions,
+  single counties or all 100 at once. Five findings, calculated from the data when the page
+  loads, each set up the view that shows them.
 
   ```bash
   cd web
@@ -189,7 +194,7 @@ count, and confirm the check catches it. Results of the latest run are in
   npm run dev
   ```
 
-![Interactive site showing a county map, trend chart and ranked table](docs/images/web_app.png)
+![Interactive site showing a county map, growth and trend charts and a sidebar of comparisons](docs/images/web_app.png)
 
 ## Limitations
 
