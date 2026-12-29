@@ -4,10 +4,37 @@ import { useMemo, useState } from "react";
 import { formatCount, formatDensity } from "../format.js";
 
 const WIDTH = 720;
-const HEIGHT = 300;
+const HEIGHT = 250;
 const NOT_PUBLISHED = "#efefef";
+const RING_WIDTH = 2; // in map units
 
-export default function CountyMap({ boundaries, rows, colorScale, selectedFips, onSelect }) {
+// Keeps one band of whatever solid shape it is applied to: `level` ring-widths in from the
+// shape's outer edge. Borders between the counties that make up the shape are not drawn.
+function RingFilter({ level }) {
+  return (
+    <filter id={`ring-${level}`}>
+      <feMorphology
+        in="SourceAlpha"
+        operator="erode"
+        radius={RING_WIDTH * (level + 1)}
+        result="inside"
+      />
+      {level > 0 && (
+        <feMorphology
+          in="SourceGraphic"
+          operator="erode"
+          radius={RING_WIDTH * level}
+          result="shape"
+        />
+      )}
+      <feComposite in={level > 0 ? "shape" : "SourceGraphic"} in2="inside" operator="out" />
+    </filter>
+  );
+}
+
+// outlines: the picked counties and groups of counties to ring in their chart color, as
+// [{ key, color, fips, level }] from comparisons.js.
+export default function CountyMap({ boundaries, rows, colorScale, outlines = [], onSelect }) {
   const [pointer, setPointer] = useState(null);
 
   // A conformal conic projection centered on the state keeps county shapes undistorted.
@@ -23,11 +50,7 @@ export default function CountyMap({ boundaries, rows, colorScale, selectedFips, 
   // Looked up on every render, so the tooltip follows the year and profession filters.
   const hovered = pointer && rowByFips.get(pointer.fips);
   const fill = (row) => (row.density == null ? NOT_PUBLISHED : colorScale(row.density));
-  // The selected county is drawn last so its outline sits above its neighbors.
-  const features = [...boundaries.features].sort(
-    (a, b) =>
-      (a.properties.county_fips === selectedFips) - (b.properties.county_fips === selectedFips),
-  );
+  const levels = [...new Set(outlines.map((outline) => outline.level))];
 
   return (
     <div className="map">
@@ -36,7 +59,7 @@ export default function CountyMap({ boundaries, rows, colorScale, selectedFips, 
         role="img"
         aria-label="County map of provider density"
       >
-        {features.map((feature) => {
+        {boundaries.features.map((feature) => {
           const fips = feature.properties.county_fips;
           const row = rowByFips.get(fips);
           return (
@@ -44,7 +67,7 @@ export default function CountyMap({ boundaries, rows, colorScale, selectedFips, 
               key={fips}
               d={path(feature)}
               fill={fill(row)}
-              className={fips === selectedFips ? "county selected" : "county"}
+              className="county"
               onClick={() => onSelect(fips)}
               onMouseMove={(event) => {
                 const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
@@ -54,6 +77,25 @@ export default function CountyMap({ boundaries, rows, colorScale, selectedFips, 
             />
           );
         })}
+
+        {levels.map((level) => (
+          <RingFilter key={level} level={level} />
+        ))}
+        {outlines.map(({ key, color, fips, level }) => (
+          <g
+            key={key}
+            filter={`url(#ring-${level})`}
+            fill={color}
+            stroke={color}
+            pointerEvents="none"
+          >
+            {boundaries.features
+              .filter((feature) => fips.has(feature.properties.county_fips))
+              .map((feature) => (
+                <path key={feature.properties.county_fips} d={path(feature)} />
+              ))}
+          </g>
+        ))}
       </svg>
 
       {hovered && (
@@ -90,7 +132,7 @@ function Legend({ colorScale }) {
       ))}
       <li>
         <i style={{ background: NOT_PUBLISHED }} />
-        Not published
+        Unpublished
       </li>
     </ul>
   );

@@ -28,7 +28,7 @@ export default function CountyTable({ rows, selectedFips, onSelect }) {
           {ranked.map((row, index) => (
             <tr
               key={row.fips}
-              className={row.fips === selectedFips ? "selected" : undefined}
+              className={selectedFips.includes(row.fips) ? "selected" : undefined}
               onClick={() => onSelect(row.fips)}
             >
               <td>{row.density == null ? "–" : index + 1}</td>
