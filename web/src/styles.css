@@ -12,6 +12,10 @@
   --muted: #666666;
   --hairline: #e7e7e7;
   --axis: #c2c2c2;
+  /* The outline of a control: 3:1 against the page, so a button can be seen to be one. */
+  --edge: #8e8e8e;
+  /* Link text: 4.5:1 against the page and against a selected table row. */
+  --link: #1b64be;
   --accent: #257de0;
   --unc: #338ced;
   --unc-light: #84b9f3;
@@ -38,7 +42,7 @@ main {
 }
 
 a:link {
-  color: var(--unc);
+  color: var(--link);
 }
 
 h1 {
@@ -189,7 +193,7 @@ header p {
   color: var(--ink);
   cursor: pointer;
   background: var(--surface);
-  border: 1px solid var(--axis);
+  border: 1px solid var(--edge);
   border-radius: 6px;
 }
 
@@ -320,8 +324,10 @@ header p {
   margin: 16px 0 3px;
 }
 
-/* A finger moving sideways across a chart moves its year; moving up or down scrolls the page. */
+/* A finger moving sideways across a chart moves its year; moving up or down scrolls the page.
+   A long axis label may reach into the card's padding instead of being cut off. */
 .charts svg {
+  overflow: visible;
   touch-action: pan-y;
 }
 
@@ -349,7 +355,7 @@ header p {
   position: relative;
   padding: 0;
   font: inherit;
-  color: var(--unc);
+  color: var(--link);
   text-decoration: underline;
   cursor: pointer;
   background: none;
@@ -368,10 +374,11 @@ header p {
   color: var(--ink);
 }
 
-/* The note under each chart. */
+/* The note under each chart. Two lines are kept free, so a longer note moves nothing. */
 .card-trend {
+  min-height: 2lh;
   margin: 6px 2px 2px;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   text-align: right;
 }
 
@@ -597,12 +604,8 @@ footer {
 }
 
 /* A chart is drawn at one size and scaled to fit, so on a narrow screen its axis text is enlarged
-   to stay readable. The labels may then reach into the page's margin. */
+   to stay readable. */
 @media (max-width: 520px) {
-  .charts svg {
-    overflow: visible;
-  }
-
   .tick {
     font-size: 16px;
   }

@@ -21,7 +21,7 @@
   text-align: left;
   cursor: pointer;
   background: var(--surface);
-  border: 1px solid var(--axis);
+  border: 1px solid var(--edge);
   border-radius: 8px;
 }
 

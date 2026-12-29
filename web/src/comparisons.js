@@ -23,30 +23,29 @@ export const METRO_AREAS = ["Metro counties", "Nonmetro counties"];
 export const areaKey = (name) => `area:${name}`;
 export const countyKey = (fips) => `county:${fips}`;
 
-// Metro and nonmetro keep the colors they have in the notebook and README charts. No line is
-// blue, because on the map blue already means density.
+// Line colors. Each has a contrast of at least 3:1 against the page, and any two can be told
+// apart with or without full color vision. No line is blue, because on the map blue already means
+// density. Metro and nonmetro have the hues of the notebook and README charts, a shade darker.
 const FIXED_COLORS = {
-  [areaKey("Metro counties")]: "#00b894",
-  [areaKey("Nonmetro counties")]: "#f47230",
+  [areaKey("Metro counties")]: "#02a181",
+  [areaKey("Nonmetro counties")]: "#e86721",
   [SPREAD]: "#191919",
-  [ALL]: "#999999",
+  [ALL]: "#8e8e8e",
 };
 // Handed out in this order to picked counties and regions. A pick keeps its color until it is
 // removed, and the number of colors caps how many counties and regions show at once.
-const POOL_COLORS = ["#f2a600", "#ee7fac", "#008a17", "#6a4ce2"];
+const POOL_COLORS = ["#af2f02", "#920d88", "#bd63c5", "#6a4ce2"];
 export const SLOTS = POOL_COLORS.length;
 // The picks that take one of those slots, oldest first.
 export const slotPicks = (picks) => picks.filter(({ color }) => POOL_COLORS.includes(color));
 
 const STATE_COLOR = "#666666";
-const HEADCOUNT_COLOR = "#f2a600";
-// Every county at once is drawn faintly: gray, or a darker tone of the headcount color, which
-// would otherwise be too pale to see.
+const HEADCOUNT_COLOR = "#be8100";
+// Every county at once is drawn faintly, in gray.
 const CLOUD_COLOR = "#666666";
-const HEADCOUNT_CLOUD_COLOR = "#b97700";
 const RATIO_COLOR = "#191919";
 // One color per profession, in the order the data lists them, for when professions are the lines.
-const PROFESSION_COLORS = ["#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"];
+const PROFESSION_COLORS = ["#e86721", "#02a181", "#6a4ce2", "#bd63c5", "#920d88", "#af2f02"];
 export const professionColor = (professions, name) => PROFESSION_COLORS[professions.indexOf(name)];
 
 // Sheps names most regions without the word AHEC ("Eastern") and one with it ("Wake AHEC").
@@ -280,7 +279,7 @@ export function chartLines({ data, profession, compared, headcount, picks, sprea
       {
         name: `${profession}s, all counties`,
         label: `${profession.toLowerCase()}s`,
-        color: HEADCOUNT_CLOUD_COLOR,
+        color: HEADCOUNT_COLOR,
         measure: "providers",
         counties,
       },

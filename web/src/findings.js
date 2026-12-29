@@ -15,7 +15,7 @@ import { formatDensity } from "./format.js";
 // The shorter of the two periods in the pipeline's county change summary.
 const RECENT = "2015-2025";
 const [RECENT_START, RECENT_END] = RECENT.split("-").map(Number);
-const HIGHLIGHT_COLOR = "#ee7fac";
+const HIGHLIGHT_COLOR = "#bd63c5";
 
 const signed = format("+.1f");
 const percent = (value) => `${signed(value)}%`;

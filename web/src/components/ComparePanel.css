@@ -147,7 +147,7 @@
   text-align: left;
   cursor: pointer;
   background: var(--surface);
-  border: 1px solid var(--axis);
+  border: 1px solid var(--edge);
   border-radius: 6px;
 }
 
@@ -178,7 +178,7 @@
 /* A slot nothing is in yet. */
 .pick.slot-empty {
   display: block;
-  color: var(--axis);
+  color: var(--muted);
   cursor: default;
   background: none;
   border-style: dashed;
@@ -214,7 +214,7 @@
   padding: 0;
   cursor: pointer;
   background: var(--surface);
-  border: 1px solid var(--axis);
+  border: 1px solid var(--edge);
   border-radius: 6px;
 }
 
@@ -242,7 +242,7 @@
   font-size: 0.8rem;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--axis);
+  border: 1px solid var(--edge);
   border-radius: 6px;
 }
 
@@ -265,7 +265,7 @@
   color: var(--muted);
   cursor: pointer;
   background: none;
-  border: 1px solid var(--axis);
+  border: 1px solid var(--edge);
   border-radius: 6px;
 }
 
