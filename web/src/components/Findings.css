@@ -5,7 +5,8 @@
 
 .finding-cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 8px;
   margin: 8px 0 12px;
 }
@@ -62,6 +63,6 @@
 
 @media (max-width: 800px) {
   .finding-cards {
-    grid-template-columns: 1fr;
+    grid-auto-flow: row;
   }
 }

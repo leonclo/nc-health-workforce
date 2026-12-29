@@ -139,6 +139,32 @@ header p {
   text-decoration: none;
 }
 
+/* Workforce profile: three tiles in a row above the findings. */
+
+.profile {
+  margin-top: 24px;
+}
+
+.profile-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile-tiles .tile {
+  padding: 12px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+/* A thin line in a chart's legend, for the lighter curves behind the others. */
+.legend i.light-line {
+  height: 2px;
+  background: var(--muted);
+  border-radius: 0;
+}
+
 /* Layout: the sidebar comes first in the page and is shown on the right. */
 
 .content {
@@ -235,6 +261,44 @@ header p {
 .county:hover {
   stroke: var(--ink);
   stroke-width: 1.6;
+}
+
+/* Map layers: context over the counties, in neutral ink so it is not read as density. */
+
+.map-layer {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+}
+
+/* Each interstate has a pale edge, so it stays visible over the darkest counties. */
+.layer-interstates {
+  stroke-width: 1;
+  filter: drop-shadow(0 0 0.6px var(--surface)) drop-shadow(0 0 0.6px var(--surface));
+}
+
+.layer-urban {
+  fill: url("#urban-hatch");
+  stroke: none;
+  opacity: 0.8;
+}
+
+.legend .layer-key {
+  box-sizing: border-box;
+  border: 1px solid var(--ink);
+}
+
+.legend .layer-key-interstates {
+  height: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.legend .layer-key-urban {
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 1px, transparent 1px 3px);
+  border: none;
+  opacity: 0.8;
 }
 
 .tooltip {

@@ -5,17 +5,21 @@ import ComparePanel from "./components/ComparePanel.jsx";
 import CopyLink from "./components/CopyLink.jsx";
 import CountyMap from "./components/CountyMap.jsx";
 import CountyTable from "./components/CountyTable.jsx";
-import ProfessionPicker from "./components/ProfessionPicker.jsx";
 import Findings from "./components/Findings.jsx";
+import MapLayerPicker from "./components/MapLayerPicker.jsx";
+import MeasurePicker from "./components/MeasurePicker.jsx";
+import ProfessionPicker from "./components/ProfessionPicker.jsx";
 import SectionLink from "./components/SectionLink.jsx";
 import SmoothedTrend from "./components/SmoothedTrend.jsx";
 import TrendChart from "./components/TrendChart.jsx";
 import YearRange from "./components/YearRange.jsx";
 import {
+  ALL,
   chartLines,
   countyKey,
   countySpread,
   drawsOneArea,
+  fitPicks,
   forOneArea,
   pickedFips,
   pickDisabled,
@@ -27,8 +31,16 @@ import { loadData } from "./data.js";
 import { FINDINGS } from "./findings.js";
 import { formatCount, formatDensity } from "./format.js";
 import { queryToView, viewToQuery } from "./link.js";
+import {
+  DEFAULT_MEASURE,
+  DENSITY,
+  formatPercent,
+  SHARES,
+  shareOf,
+  shareValue,
+} from "./measures.js";
 
-// One hue, light to dark: darker means more providers per resident.
+// One hue, light to dark: darker means more providers per resident, or a larger share.
 const DENSITY_COLORS = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
 
 export default function App() {
@@ -58,7 +70,7 @@ function Dashboard({ data }) {
     return {
       profession: FINDINGS.find((finding) => finding.id === id).profession,
       compared: view.compared ?? [],
-      headcount: Boolean(view.headcount),
+      measure: view.measure ?? DEFAULT_MEASURE,
       startYear: view.startYear ?? data.years[0],
       year: data.years.at(-1),
       picks: view.picks.reduce(togglePick, []),
@@ -74,8 +86,13 @@ function Dashboard({ data }) {
   // The profession on the map, tiles and table. Others can be drawn beside it on the charts.
   const [profession, setProfession] = useState(opening.profession);
   const [compared, setCompared] = useState(opening.compared);
-  // Whether the charts split the profession into headcount, population and their ratio.
-  const [headcount, setHeadcount] = useState(opening.headcount);
+  // What the map shades and the charts draw: density, its split into headcount and population,
+  // or a share of the workforce. See measures.js.
+  const [measure, setMeasure] = useState(opening.measure);
+  const headcount = measure === "headcount";
+  const share = shareOf(measure);
+  // How the map, the trend chart and the table read and word the measure.
+  const value = useMemo(() => (share ? shareValue(share) : DENSITY), [share]);
   // The charts run from startYear to year. Everything else reports year.
   const [startYear, setStartYear] = useState(opening.startYear);
   const [year, setYear] = useState(opening.year);
@@ -83,13 +100,19 @@ function Dashboard({ data }) {
   const [picks, setPicks] = useState(opening.picks);
   // Counties taken out of the faint all-counties lines, by FIPS code.
   const [hidden, setHidden] = useState(opening.hidden);
+  // The layers drawn over the county map, by id. See mapLayers.js.
+  const [layers, setLayers] = useState(opening.layers);
+  const toggleLayer = (id) =>
+    setLayers((current) =>
+      current.includes(id) ? current.filter((other) => other !== id) : [...current, id],
+    );
   // The finding being shown, if any. See findings.js.
   const [findingId, setFindingId] = useState(opening.findingId);
 
   // The address bar follows the view, so a reload or a copied address gives the same page. The
   // short wait keeps a dragged slider from rewriting the address at every step.
   const query = viewToQuery(
-    { profession, compared, headcount, startYear, year, picks, hidden, findingId },
+    { profession, compared, measure, startYear, year, picks, hidden, layers, findingId },
     data,
   );
   useEffect(() => {
@@ -102,14 +125,15 @@ function Dashboard({ data }) {
   const stateSeries = data.stateTrends.get(profession);
 
   // Classes are quintiles of the nonzero densities across every year of the profession, so a
-  // color means the same in any year. Counties with none fall in the lowest class.
+  // color means the same in any year. Counties with none fall in the lowest class. A share of the
+  // workforce is classed the same way.
   const colorScale = useMemo(
     () =>
       scaleQuantile(
-        rows.map((row) => row.density).filter((density) => density > 0),
+        rows.map((row) => row[value.field]).filter((density) => density > 0),
         DENSITY_COLORS,
       ),
-    [rows],
+    [rows, value],
   );
   const yearRows = useMemo(() => rows.filter((row) => row.year === year), [rows, year]);
   const areaTrends = data.areaTrends.get(profession);
@@ -117,8 +141,8 @@ function Dashboard({ data }) {
   // With a second profession or the headcount split on, the charts draw one area at a time.
   const oneArea = drawsOneArea(profession, compared, headcount);
   const chart = useMemo(
-    () => chartLines({ data, profession, compared, headcount, picks, spread, hidden }),
-    [data, profession, compared, headcount, picks, spread, hidden],
+    () => chartLines({ data, profession, compared, headcount, share, picks, spread, hidden }),
+    [data, profession, compared, headcount, share, picks, spread, hidden],
   );
   const selectedFips = pickedFips(picks);
   const findingView = findingViews.get(findingId);
@@ -126,8 +150,7 @@ function Dashboard({ data }) {
   const cardClass = (chartName) =>
     `card card-inner${findingView?.focus === chartName ? " card-focus" : ""}`;
   const outlines = useMemo(
-    () =>
-      pickedOutlines(picks, data.boundaries, findingView?.highlight ? [findingView.highlight] : []),
+    () => pickedOutlines(picks, data.boundaries, findingView?.highlights),
     [picks, data.boundaries, findingView],
   );
 
@@ -150,7 +173,7 @@ function Dashboard({ data }) {
     const setup = findingSetup(id);
     setProfession(setup.profession);
     setCompared(setup.compared);
-    setHeadcount(setup.headcount);
+    setMeasure(setup.measure);
     setStartYear(setup.startYear);
     setYear(setup.year);
     setPicks(setup.picks);
@@ -164,31 +187,42 @@ function Dashboard({ data }) {
     setFindingId(null);
     setYears(value);
   };
-  // Whenever a change leaves the charts drawing one area, only the latest pick is kept.
+  // Whenever a change leaves the charts drawing one area, only the latest pick is kept. Every
+  // county at once is let go on the way into the view between professions, where it would turn
+  // into the average county unasked.
+  const enterOneArea = (current, split) =>
+    forOneArea(oneArea || split ? current : current.filter(({ key }) => key !== ALL), split);
   const chooseProfession = (name) => {
     if (drawsOneArea(name, compared, headcount)) {
-      changePicks((current) => forOneArea(current, headcount));
+      changePicks((current) => enterOneArea(current, headcount));
     }
     setFindingId(null);
     setProfession(name);
   };
   const toggleCompared = (name) => {
-    if (!compared.includes(name)) changePicks((current) => forOneArea(current, false));
+    if (!compared.includes(name)) changePicks((current) => enterOneArea(current, false));
     setFindingId(null);
-    setHeadcount(false);
+    if (headcount) setMeasure(DEFAULT_MEASURE);
     setCompared((current) =>
       current.includes(name) ? current.filter((other) => other !== name) : [...current, name],
     );
   };
-  const toggleHeadcount = () => {
-    if (!headcount) changePicks((current) => forOneArea(current, true));
+  // The headcount split is of one profession, and a share lets go of the picks it cannot draw.
+  const chooseMeasure = (id) => {
+    if (id === "headcount") {
+      changePicks((current) => enterOneArea(current, true));
+      setCompared([]);
+    } else if (shareOf(id)) {
+      changePicks((current) => fitPicks(current, { oneArea, share: shareOf(id) }));
+    }
     setFindingId(null);
-    setCompared([]);
-    setHeadcount(!headcount);
+    setMeasure(id);
   };
   const togglePickKey = (key) => {
-    if (pickDisabled(key, oneArea, headcount)) return;
-    changePicks((current) => (oneArea ? toggleOnlyPick : togglePick)(current, key));
+    if (pickDisabled(key, oneArea, share)) return;
+    changePicks((current) =>
+      oneArea ? toggleOnlyPick(current, key, headcount) : togglePick(current, key),
+    );
   };
   const toggleCounty = (fips) => togglePickKey(countyKey(fips));
   const hideCounty = (fips) => {
@@ -218,8 +252,19 @@ function Dashboard({ data }) {
     regions: data.regions,
     spread,
     oneArea,
-    headcount,
+    share,
   };
+  // The profile of the profession statewide, in the year in focus and where the charts start.
+  const stateStart = stateSeries.find((row) => row.year === startYear);
+  const profileTiles = SHARES.map(({ id, pct, name }) => ({
+    id,
+    value: state[pct] == null ? unpublished : formatPercent(state[pct]),
+    label:
+      `${name}, ` +
+      (stateStart[pct] == null
+        ? `${startYear} not published`
+        : `from ${formatPercent(stateStart[pct])} in ${startYear}`),
+  }));
 
   return (
     <main>
@@ -258,25 +303,35 @@ function Dashboard({ data }) {
               professions={data.professions}
               value={profession}
               compared={compared}
-              headcount={headcount}
               onChange={chooseProfession}
               onCompare={toggleCompared}
-              onHeadcount={toggleHeadcount}
             />
+            <MeasurePicker value={measure} onChange={chooseMeasure} />
             <ComparePanel {...compareProps} onClear={clearComparisons} />
+            <MapLayerPicker value={layers} onToggle={toggleLayer} />
             <CopyLink query={query} />
           </section>
         </div>
         <div className="content-left">
           <section className="card card-map">
             <div className="card-desc">
-              <h2>{profession}s per 10,000 residents</h2>
+              <h2>
+                {/* Two pieces of text, as before the measure switch, so the density title is set the same. */}
+                {share ? (
+                  `${profession}s: ${share.label.toLowerCase()}`
+                ) : (
+                  <>{profession}s per 10,000 residents</>
+                )}
+              </h2>
               <span>{year}</span>
             </div>
             <CountyMap
               boundaries={data.boundaries}
               rows={yearRows}
               colorScale={colorScale}
+              value={value}
+              layers={layers}
+              layerShapes={data.mapLayers}
               outlines={outlines}
               onSelect={toggleCounty}
             />
@@ -297,12 +352,24 @@ function Dashboard({ data }) {
               <TrendChart
                 {...chart.trend}
                 band={chart.band}
+                value={value}
                 {...countyLines}
                 startYear={startYear}
                 year={year}
               />
             </section>
           </div>
+
+          <section className="profile">
+            <h2>
+              {profession}s statewide, {year}
+            </h2>
+            <div className="profile-tiles">
+              {profileTiles.map((entry) => (
+                <Tile key={entry.id} value={entry.value} label={entry.label} />
+              ))}
+            </div>
+          </section>
 
           <Findings
             findings={FINDINGS}
@@ -313,7 +380,12 @@ function Dashboard({ data }) {
 
           <section className="card">
             <h2>All counties, {year}</h2>
-            <CountyTable rows={yearRows} selectedFips={selectedFips} onSelect={toggleCounty} />
+            <CountyTable
+              rows={yearRows}
+              selectedFips={selectedFips}
+              onSelect={toggleCounty}
+              share={share && value}
+            />
           </section>
           <section id="methodology">
             <h2>Methodology</h2>
@@ -325,7 +397,10 @@ function Dashboard({ data }) {
               the selected profession, so a shade means the same density whichever year is shown.
               Counties with no provider fall in the lightest class, and a year with no published
               count is shown as not published. A ring marks each comparison that is switched on, in
-              the color of its line on the charts.
+              the color of its line on the charts. The two map layers are context only: interstate
+              highways, and the urban areas of at least 50,000 people as defined after the 2020
+              Census, hatched. The Sheps Center&apos;s own map shows the 2010 urbanized areas, so
+              the shapes differ a little.
             </p>
 
             <div id="methodology-growth">
@@ -371,7 +446,10 @@ function Dashboard({ data }) {
                 percentiles of the 100 county densities in each year. Every county counts once
                 whatever its population, which is why the median county sits well below the
                 statewide figure: in every profession, half of the state&apos;s providers practice
-                in seven counties or fewer.
+                in seven counties or fewer. When professions are compared with all counties
+                selected, each profession is drawn as the average county, the mean of those 100
+                densities in each year. It also counts every county once, so it is not the statewide
+                figure either.
               </p>
             </div>
 
@@ -384,10 +462,44 @@ function Dashboard({ data }) {
               population and the ratio of the two, each indexed to 2015.
             </p>
             <p className="finding-text">
+              The seventh finding rests on Moran&apos;s I, a measure of whether counties with
+              similar density lie next to each other. Counties are neighbors when they share a
+              border or a corner, and each county is compared with the average of its neighbors. The
+              p-value comes from shuffling the 100 densities over the map 999 times and counting how
+              often a shuffled map scores as high as the real one. The county-by-county version
+              tests one county at a time against its own neighbors; with 100 counties tested, about
+              five would be flagged by chance, so the statewide figure is the firmer result. Both
+              are calculated by the pipeline, not in the page.
+            </p>
+            <p className="finding-text">
               The findings are descriptive. Density measures supply, not access: it does not reflect
               insurance, appointment availability, travel time, hours worked or patients crossing
               county lines. In a small county one provider moves the rate substantially, so
               single-county changes should be read with that in mind.
+            </p>
+
+            <h3>Workforce profile</h3>
+            <p className="finding-text">
+              The three shares under Measure are published by the source: the percentage of a
+              profession that is female, that is 65 or older, and that belongs to an
+              underrepresented minority, which the source defines as providers who identify as Black
+              or African American, American Indian or Alaska Native, or Hispanic. The female and
+              minority shares are of the providers whose sex or race is on record, and the footnote
+              of the trend chart says how many are not; for psychologists that is about a quarter,
+              so their minority share is uncertain. Shares are published for the state, the AHEC
+              regions and any county with at least 5 providers in the profession. A county below
+              that is shown as not published, never estimated, and there is no share for the metro
+              and nonmetro groups or for the spread across counties, because adding up counties
+              would leave out the small ones.
+            </p>
+            <p className="finding-text">
+              On the growth chart a share becomes two curves per line: the headcount of that part of
+              the workforce, and thinner behind it the whole profession, both divided by their own
+              level in the first year shown. Where the two part, the share is changing. The
+              headcount is the published share times the providers on record, which gives back a
+              whole number of people; for a group of more than 10,000 the published share is too
+              coarse for that, and the headcount is right to within a few providers. These figures
+              describe who holds an active license. They do not show why the make-up changed.
             </p>
 
             <h3>Sources</h3>
@@ -402,10 +514,11 @@ function Dashboard({ data }) {
             </p>
             <p className="finding-text">
               Metro and nonmetro follow the USDA Rural-Urban Continuum Codes, 2023 (codes 1 to 3 are
-              metro, 4 to 9 nonmetro). AHEC regions are as Sheps assigns them, and county boundaries
-              are from the US Census Bureau. The pipeline that prepares the data checks, among other
-              things, that county counts add up to the regional totals Sheps publishes and that
-              those add up to the state totals. The full citation is at the foot of the page.
+              metro, 4 to 9 nonmetro). AHEC regions are as Sheps assigns them, and county
+              boundaries, interstates and urban areas are from the US Census Bureau. The pipeline
+              that prepares the data checks, among other things, that county counts add up to the
+              regional totals Sheps publishes and that those add up to the state totals. The full
+              citation is at the foot of the page.
             </p>
           </section>
           <footer id="sources">
@@ -413,7 +526,7 @@ function Dashboard({ data }) {
               Source: North Carolina Health Professions Data System, Program on Health Workforce
               Research and Policy, Cecil G. Sheps Center for Health Services Research, University of
               North Carolina at Chapel Hill. County classification: USDA Rural-Urban Continuum
-              Codes, 2023. Boundaries: US Census Bureau.
+              Codes, 2023. Boundaries, interstates and urban areas: US Census Bureau.
             </p>
             <p>
               This is an independent project. It is not affiliated with or endorsed by the Sheps
