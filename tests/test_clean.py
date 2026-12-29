@@ -83,3 +83,36 @@ def test_region_totals_keep_only_region_rows():
     totals = clean.clean_region_totals(sheps)
     assert totals["region"].tolist() == ["Eastern"]
     assert pd.isna(totals.loc[0, "provider_count"])
+
+
+def profile_rows() -> pd.DataFrame:
+    """A county, a region and the state for one profession and year, as load_sheps returns them."""
+    return pd.DataFrame(
+        {
+            "geography_type": ["county", "ahec", "state"],
+            "region": ["alamance county", "Eastern", "North Carolina"],
+            "year": [2025, 2025, 2025],
+            "profession": ["Dentist", "Dentist", "Dentist"],
+            "provider_count": pd.array([4, 200, 6000], dtype="Int64"),
+            "female_share": [None, 0.4, 0.4029],
+            "age_65_plus_share": [None, 0.1, 0.1313],
+            "underrepresented_minority_share": [None, 0.125, 0.1267],
+            "sex_missing_count": pd.array([0, 0, 4], dtype="Int64"),
+            "race_missing_count": pd.array([0, 8, 29], dtype="Int64"),
+        }
+    )
+
+
+def test_profile_gives_counties_fips_and_keeps_regions_and_the_state():
+    profile = clean.clean_workforce_profile(profile_rows(), COUNTIES).set_index("geography_type")
+    assert profile.loc["county", ["area", "county_fips"]].tolist() == ["Alamance", "37001"]
+    assert profile.loc["region", "area"] == "Eastern"
+    assert profile.loc["state", "area"] == "North Carolina"
+    assert profile.loc[["region", "state"], "county_fips"].isna().all()
+
+
+def test_profile_keeps_shares_as_published_and_withheld_shares_missing():
+    profile = clean.clean_workforce_profile(profile_rows(), COUNTIES).set_index("geography_type")
+    assert profile.loc["state", "female_share"] == 0.4029
+    assert profile.loc["region", "race_missing_count"] == 8
+    assert pd.isna(profile.loc["county", "female_share"])

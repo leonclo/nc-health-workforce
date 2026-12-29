@@ -11,6 +11,8 @@ CHECKS = [
     "county_attributes_consistent",
     "counties_match_boundaries",
     "boundaries_valid",
+    "map_layers_valid",
+    "urban_areas_meet_population_threshold",
     "nonmetro_count_matches_sheps",
     "unique_keys",
     "panel_complete",
@@ -28,6 +30,14 @@ CHECKS = [
     "region_sums_match_state_totals",
     "county_sums_match_region_totals",
     "region_density_matches_sheps_rates",
+    "profile_matches_published_counts",
+    "profile_missing_only_where_expected",
+    "profile_shares_within_bounds",
+    "profile_counts_reproduce_shares",
+    "neighbors_symmetric_and_complete",
+    "county_context_within_bounds",
+    "morans_i_matches_data",
+    "spatial_clusters_consistent",
 ]
 
 
@@ -81,6 +91,10 @@ def drop_one_boundary(outputs):
     outputs["counties"] = outputs["counties"].iloc[1:]
 
 
+def empty_interstates(outputs):
+    outputs["interstates"] = outputs["interstates"].iloc[:0]
+
+
 def reclassify_one_county(outputs):
     panel = outputs["panel"]
     panel.loc[panel["county_fips"] == "37001", "rural_urban"] = "Nonmetro"
@@ -92,6 +106,8 @@ CORRUPTIONS = {
     "county_attributes_consistent": set_cell("panel", "county_name", "Alamance County"),
     "counties_match_boundaries": drop_one_boundary,
     "boundaries_valid": drop_one_boundary,
+    "map_layers_valid": empty_interstates,
+    "urban_areas_meet_population_threshold": set_cell("urban_areas", "population_2020", 49_999),
     "nonmetro_count_matches_sheps": reclassify_one_county,
     "unique_keys": duplicate_first_row,
     "panel_complete": drop_one_county,
@@ -109,6 +125,14 @@ CORRUPTIONS = {
     "region_sums_match_state_totals": set_cell("regions", "provider_count", 1),
     "county_sums_match_region_totals": set_cell("counties", "ahec_region", "Eastern"),
     "region_density_matches_sheps_rates": set_cell("regions", "sheps_rate_per_10k", 999.0),
+    "profile_matches_published_counts": set_cell("profile", "provider_count", 1),
+    "profile_missing_only_where_expected": set_cell("profile", "female_pct", pd.NA),
+    "profile_shares_within_bounds": set_cell("profile", "female_pct", 101.0),
+    "profile_counts_reproduce_shares": set_cell("profile", "female_count", 20),
+    "neighbors_symmetric_and_complete": set_cell("neighbors", "neighbor_fips", "37199"),
+    "county_context_within_bounds": set_cell("counties", "urban_area_pct", 101.0),
+    "morans_i_matches_data": set_cell("spatial_summary", "morans_i", 0.9),
+    "spatial_clusters_consistent": set_cell("spatial_clusters", "cluster", "Elsewhere"),
 }
 
 

@@ -187,3 +187,55 @@ def test_region_trends_add_density_and_keep_unpublished_years_missing():
     trends = transform.region_trends(totals)
     assert trends.loc[0, "providers_per_10k"] == 5.0
     assert pd.isna(trends.loc[1, "providers_per_10k"])
+
+
+def make_profile(rows: list[tuple]) -> pd.DataFrame:
+    """Rows are (count, female share, 65+ share, minority share, sex missing, race missing)."""
+    profile = pd.DataFrame(
+        rows,
+        columns=[
+            "provider_count",
+            "female_share",
+            "age_65_plus_share",
+            "underrepresented_minority_share",
+            "sex_missing_count",
+            "race_missing_count",
+        ],
+    )
+    for column in ["provider_count", "sex_missing_count", "race_missing_count"]:
+        profile[column] = profile[column].astype("Int64")
+    return profile.assign(
+        geography_type="county",
+        area="Alamance",
+        county_fips="37001",
+        year=2025,
+        profession="Dentist",
+    )
+
+
+def test_segment_headcounts_use_the_providers_with_the_characteristic_on_record():
+    # 200 providers, 8 with no race on record: 12.5% of the other 192 is 24, not 25.
+    profile = transform.workforce_profile(make_profile([(200, 0.4, 0.1, 0.125, 0, 8)]))
+    row = profile.iloc[0]
+    assert (row["female_pct"], row["age_65_plus_pct"]) == (40.0, 10.0)
+    assert row["underrepresented_minority_pct"] == 12.5
+    assert (row["female_count"], row["age_65_plus_count"]) == (80, 20)
+    assert row["underrepresented_minority_count"] == 24
+    assert row["profile_status"] == "Reported"
+
+
+def test_withheld_shares_stay_missing_and_say_why():
+    profile = transform.workforce_profile(
+        make_profile(
+            [
+                (4, None, None, None, 0, 0),
+                (0, None, None, None, 0, 0),
+                (pd.NA, None, None, None, pd.NA, pd.NA),
+            ]
+        )
+    )
+    assert profile["profile_status"].tolist() == ["Suppressed", "No providers", "Not published"]
+    measures = profile.filter(regex="_pct$|_count$").drop(
+        columns=["provider_count", "sex_missing_count", "race_missing_count"]
+    )
+    assert measures.isna().all().all()
