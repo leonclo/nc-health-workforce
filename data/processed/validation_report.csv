@@ -4,6 +4,8 @@ county_coverage,True,0,Every year and profession covers all 100 NC counties.
 county_attributes_consistent,True,0,Each county FIPS code has one name and one rural-urban classification.
 counties_match_boundaries,True,0,The data and the boundary file contain the same county codes and names.
 boundaries_valid,True,0,"The boundary file has 100 valid county shapes inside North Carolina, in WGS 84."
+map_layers_valid,True,0,"The interstate and urban area layers have valid shapes inside North Carolina, in WGS 84."
+urban_areas_meet_population_threshold,True,0,"Every urban area in the layer appears once and has at least 50,000 people."
 nonmetro_count_matches_sheps,True,0,The number of nonmetro counties equals the 55 that Sheps reports.
 unique_keys,True,0,"No county, year and profession combination appears more than once."
 panel_complete,True,0,"The panel has a row for every county, year and profession."
@@ -21,3 +23,11 @@ pooled_density_matches_state_rates,True,0,"Pooled statewide density matches the 
 region_sums_match_state_totals,True,0,Regional counts and populations sum to the published statewide totals.
 county_sums_match_region_totals,True,0,Counties grouped by their AHEC region sum to the published regional totals.
 region_density_matches_sheps_rates,True,0,"Every regional density matches the rate Sheps publishes, to rounding."
+profile_matches_published_counts,True,0,"The profile has exactly one row for every county, region and state count published."
+profile_missing_only_where_expected,True,0,Shares are missing only for groups under 5 providers or years not published.
+profile_shares_within_bounds,True,0,"Every share is between 0 and 100, and no segment exceeds the providers on record."
+profile_counts_reproduce_shares,True,0,"Each segment's headcount gives back the published share, to rounding."
+neighbors_symmetric_and_complete,True,0,"Every county has a neighbor, and every pair of neighbors is listed both ways."
+county_context_within_bounds,True,0,Each county's urban share is 0 to 100 percent and its interstate length is not negative.
+morans_i_matches_data,True,0,Moran's I can be recalculated from the densities and the neighbor table.
+spatial_clusters_consistent,True,0,"Each county has a local result wherever Moran's I exists, labelled only if significant."
