@@ -32,6 +32,7 @@ def load_outputs() -> dict:
         "changes": read(config.CHANGE_SUMMARY_FILE),
         "trends": read(config.AGGREGATE_TRENDS_FILE),
         "state_totals": read(config.STATE_TOTALS_FILE),
+        "regions": read(config.REGION_TRENDS_FILE),
         "counties": gpd.read_file(config.COUNTIES_GEOJSON_FILE),
     }
 
@@ -41,6 +42,7 @@ def run_checks(
     changes: pd.DataFrame,
     trends: pd.DataFrame,
     state_totals: pd.DataFrame,
+    regions: pd.DataFrame,
     counties: gpd.GeoDataFrame,
 ) -> pd.DataFrame:
     """Run every check and return one row per check with its number of violations."""
@@ -206,6 +208,40 @@ def run_checks(
         "pooled_density_matches_state_rates",
         (~(state_rate_error <= RATE_TOLERANCE)).sum(),
         "Pooled statewide density matches the published statewide rate, to rounding.",
+    )
+    totals = ["provider_count", "population"]
+    region_sums = regions.groupby(["year", "profession"])[totals].sum().reindex(published.index)
+    check(
+        "region_sums_match_state_totals",
+        (~region_sums.eq(published[totals]).fillna(False).all(axis=1)).sum(),
+        "Regional counts and populations sum to the published statewide totals.",
+    )
+    county_regions = counties.set_index("county_fips")["ahec_region"]
+    sums_by_region = (
+        reported.assign(region=reported["county_fips"].map(county_regions))
+        .groupby(["region", "year", "profession"])[totals]
+        .sum()
+    )
+    published_regions = regions.dropna(subset=["provider_count"]).set_index(
+        ["region", "year", "profession"]
+    )[totals]
+    check(
+        "county_sums_match_region_totals",
+        (~sums_by_region.reindex(published_regions.index).eq(published_regions))
+        .fillna(True)
+        .any(axis=1)
+        .sum(),
+        "Counties grouped by their AHEC region sum to the published regional totals.",
+    )
+    region_reported = regions[regions["provider_count"].notna()]
+    region_rate_error = (
+        region_reported["providers_per_10k"] - region_reported["sheps_rate_per_10k"]
+    ).abs()
+    check(
+        "region_density_matches_sheps_rates",
+        (~(region_rate_error <= RATE_TOLERANCE).fillna(False)).sum()
+        + regions.loc[regions["provider_count"].isna(), "providers_per_10k"].notna().sum(),
+        "Every regional density matches the rate Sheps publishes, to rounding.",
     )
     return pd.DataFrame(results)
 

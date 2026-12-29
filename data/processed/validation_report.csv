@@ -18,3 +18,6 @@ growth_undefined_only_from_zero,True,0,Workforce growth is missing only where th
 density_matches_sheps_county_rates,True,0,"Every county density matches the rate Sheps publishes, to rounding."
 county_sums_match_state_totals,True,0,County counts and populations sum to the published statewide totals.
 pooled_density_matches_state_rates,True,0,"Pooled statewide density matches the published statewide rate, to rounding."
+region_sums_match_state_totals,True,0,Regional counts and populations sum to the published statewide totals.
+county_sums_match_region_totals,True,0,Counties grouped by their AHEC region sum to the published regional totals.
+region_density_matches_sheps_rates,True,0,"Every regional density matches the rate Sheps publishes, to rounding."

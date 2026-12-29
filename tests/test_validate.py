@@ -25,6 +25,9 @@ CHECKS = [
     "density_matches_sheps_county_rates",
     "county_sums_match_state_totals",
     "pooled_density_matches_state_rates",
+    "region_sums_match_state_totals",
+    "county_sums_match_region_totals",
+    "region_density_matches_sheps_rates",
 ]
 
 
@@ -103,6 +106,9 @@ CORRUPTIONS = {
     "density_matches_sheps_county_rates": set_cell("panel", "sheps_rate_per_10k", 999.0),
     "county_sums_match_state_totals": set_cell("state_totals", "provider_count", 1),
     "pooled_density_matches_state_rates": set_cell("state_totals", "sheps_rate_per_10k", 999.0),
+    "region_sums_match_state_totals": set_cell("regions", "provider_count", 1),
+    "county_sums_match_region_totals": set_cell("counties", "ahec_region", "Eastern"),
+    "region_density_matches_sheps_rates": set_cell("regions", "sheps_rate_per_10k", 999.0),
 }
 
 
