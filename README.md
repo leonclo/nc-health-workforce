@@ -9,12 +9,12 @@ Public dashboard and an interactive site.
 <table>
   <tr>
     <td width="33%" valign="top"><a href="https://public.tableau.com/app/profile/leon.copeland/viz/tableau_17985774101940/HealthworkforcesupplyinNorthCarolinacounties20002025"><img src="docs/images/tableau_dashboard.png" alt="Tableau dashboard with headline figures, a county map, a county ranking, trend lines and a metro and nonmetro comparison"></a></td>
-    <td width="33%" valign="top"><a href="#interactive-site"><img src="docs/images/web_app.png" alt="Interactive site showing a county map, growth and trend charts and a sidebar of comparisons"></a></td>
+    <td width="33%" valign="top"><a href="https://workforce.leoncopeland.com"><img src="docs/images/web_app.png" alt="Interactive site showing a county map, growth and trend charts and a sidebar of comparisons"></a></td>
     <td width="33%" valign="top"><a href="notebooks/exploratory_analysis.ipynb"><img src="docs/images/trends_metro_nonmetro.png" alt="Providers per 10,000 residents in metro and nonmetro counties, by profession, 2000 to 2025"></a></td>
   </tr>
   <tr>
     <td align="center"><a href="https://public.tableau.com/app/profile/leon.copeland/viz/tableau_17985774101940/HealthworkforcesupplyinNorthCarolinacounties20002025">Tableau dashboard</a></td>
-    <td align="center"><a href="#interactive-site">Interactive site</a></td>
+    <td align="center"><a href="https://workforce.leoncopeland.com">Interactive site</a></td>
     <td align="center"><a href="notebooks/exploratory_analysis.ipynb">Notebook</a></td>
   </tr>
 </table>
@@ -136,10 +136,13 @@ the figures and the trend.
 
 ### Interactive site
 
-A React and D3 app in `web/`. A county map, a growth chart and a trend chart share one sidebar:
-year range, profession, measure, and comparisons between counties, AHEC regions, and metro and
-nonmetro counties. Seven findings each set up the view that shows them, and the address bar
-always holds a link to the current view.
+[workforce.leoncopeland.com](https://workforce.leoncopeland.com) is a React and D3 app, built from
+`web/`. A county map, a growth chart and a trend chart share one sidebar: year range, profession,
+measure, and comparisons between counties, AHEC regions, and metro and nonmetro counties. Seven
+findings each set up the view that shows them, and the address bar always holds a link to the
+current view.
+
+To run it locally:
 
 ```bash
 cd web
@@ -147,7 +150,7 @@ npm install
 npm run dev
 ```
 
-![Interactive site showing a county map, growth and trend charts and a sidebar of comparisons](docs/images/web_app.png)
+[![Interactive site showing a county map, growth and trend charts and a sidebar of comparisons](docs/images/web_app.png)](https://workforce.leoncopeland.com)
 
 ### Notebook
 
