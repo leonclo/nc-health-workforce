@@ -33,8 +33,12 @@ def run(refresh: bool = False) -> None:
         config.CHANGE_SUMMARY_FILE: transform.summarize_change(panel),
         config.AGGREGATE_TRENDS_FILE: transform.aggregate_trends(panel),
         config.STATE_TOTALS_FILE: clean.clean_state_totals(sheps),
+        config.REGION_TRENDS_FILE: transform.region_trends(clean.clean_region_totals(sheps)),
     }
-    export(tables, counties.merge(rural_urban, on="county_fips", validate="one_to_one"))
+    # County attributes travel with the boundaries: rural-urban class and AHEC region.
+    for attributes in (rural_urban, clean.load_county_regions()):
+        counties = counties.merge(attributes, on="county_fips", validate="one_to_one")
+    export(tables, counties)
 
     # Validate the files as written, so the checks cover exactly what gets published.
     report = validate.run_checks(**validate.load_outputs())
