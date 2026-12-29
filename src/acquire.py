@@ -19,14 +19,20 @@ def sheps_file(profession_id: str) -> Path:
     return config.SHEPS_DIR / f"supply_{profession_id}.json"
 
 
+def sheps_region_file(profession_id: str) -> Path:
+    return config.SHEPS_DIR / f"supply_{config.REGION_TYPE}_{profession_id}.json"
+
+
 def sources() -> list[tuple[str, Path]]:
     """Every (url, destination) pair the pipeline depends on."""
     sheps = [
-        (f"{config.SHEPS_API_URL}?type=county,state&profession_id={pid}", sheps_file(pid))
+        (f"{config.SHEPS_API_URL}?type={types}&profession_id={pid}", path(pid))
+        for types, path in (("county,state", sheps_file), (config.REGION_TYPE, sheps_region_file))
         for pid in config.PROFESSIONS
     ]
     return [
         *sheps,
+        (config.COUNTY_REGIONS_URL, config.COUNTY_REGIONS_FILE),
         (config.RUCC_URL, config.RUCC_FILE),
         (config.COUNTY_BOUNDARIES_URL, config.COUNTY_BOUNDARIES_FILE),
     ]

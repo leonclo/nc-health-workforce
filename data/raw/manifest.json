@@ -7,6 +7,13 @@
     "sha256": "13b2bcdd81fee8476220793dd1023c4f1d2887945b5f66eef52afa98c99d2485"
   },
   {
+    "file": "sheps/county_regions.json",
+    "url": "https://nchealthworkforce.unc.edu/interactive/supply/data/ncMap.json",
+    "retrieved_at": "2026-12-29T12:15:38+00:00",
+    "bytes": 76337,
+    "sha256": "79c986e1fcf9fe1102f14a10e757de491329e06cf2f99b74a6a0cd3ee0639364"
+  },
+  {
     "file": "sheps/supply_004.json",
     "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=county,state&profession_id=004",
     "retrieved_at": "2026-12-28T23:18:15+00:00",
@@ -47,6 +54,48 @@
     "retrieved_at": "2026-12-28T23:18:13+00:00",
     "bytes": 701622,
     "sha256": "c512e05fe79401da918ee662eba6d1727b37266189a22d08715f471d5b8b8708"
+  },
+  {
+    "file": "sheps/supply_ahec_004.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=ahec&profession_id=004",
+    "retrieved_at": "2026-12-29T12:06:53+00:00",
+    "bytes": 62406,
+    "sha256": "fcfd591473df6920e72cccc019068f4132225f25b5931cd14002a48572a2330c"
+  },
+  {
+    "file": "sheps/supply_ahec_016.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=ahec&profession_id=016",
+    "retrieved_at": "2026-12-29T12:06:51+00:00",
+    "bytes": 62885,
+    "sha256": "20184b933c61bc86b5016c1abbcfc75bf3caac84156864b0f96337175a4ffb5d"
+  },
+  {
+    "file": "sheps/supply_ahec_023.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=ahec&profession_id=023",
+    "retrieved_at": "2026-12-29T12:06:48+00:00",
+    "bytes": 63861,
+    "sha256": "161300e09630d7e73c53922402b574dd4cb0e0277d1a86b6f95e6fea4fe902e9"
+  },
+  {
+    "file": "sheps/supply_ahec_076.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=ahec&profession_id=076",
+    "retrieved_at": "2026-12-29T12:06:49+00:00",
+    "bytes": 63455,
+    "sha256": "0c486cbebd3a6362f9d36bd6dd99b937c95311add567f215a58dfe5f0e88bea4"
+  },
+  {
+    "file": "sheps/supply_ahec_131.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=ahec&profession_id=131",
+    "retrieved_at": "2026-12-29T12:06:54+00:00",
+    "bytes": 63251,
+    "sha256": "6e786f552846470f60f0cac940ad17e6a9b407ec131a0130b3b9039d99c29e57"
+  },
+  {
+    "file": "sheps/supply_ahec_132.json",
+    "url": "https://hpdsdatanode-dept-healthworkforce.apps.cloudapps.unc.edu/api/supply?type=ahec&profession_id=132",
+    "retrieved_at": "2026-12-29T12:06:52+00:00",
+    "bytes": 64516,
+    "sha256": "c31c00931a6e552a267910308b72cd1080009f1cfc6c4adee4a8be7364c32358"
   },
   {
     "file": "usda/rucc_2023.csv",
