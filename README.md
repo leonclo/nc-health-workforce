@@ -6,11 +6,18 @@ A reproducible Python pipeline that tracks the supply of six health professions 
 Carolina's 100 counties from 2000 to 2025. It produces validated county tables for a Tableau
 Public dashboard and an interactive site.
 
-**Tableau Public dashboard:** _link to be added after publishing_
-
-<!-- Replace with a screenshot of the published dashboard: ![Dashboard](docs/images/tableau_dashboard.png) -->
-
-![Providers per 10,000 residents in metro and nonmetro counties, by profession, 2000 to 2025](docs/images/trends_metro_nonmetro.png)
+<table>
+  <tr>
+    <td width="33%" valign="top"><a href="https://public.tableau.com/app/profile/leon.copeland/viz/tableau_17985774101940/HealthworkforcesupplyinNorthCarolinacounties20002025"><img src="docs/images/tableau_dashboard.png" alt="Tableau dashboard with headline figures, a county map, a county ranking, trend lines and a metro and nonmetro comparison"></a></td>
+    <td width="33%" valign="top"><a href="#interactive-site"><img src="docs/images/web_app.png" alt="Interactive site showing a county map, growth and trend charts and a sidebar of comparisons"></a></td>
+    <td width="33%" valign="top"><a href="notebooks/exploratory_analysis.ipynb"><img src="docs/images/trends_metro_nonmetro.png" alt="Providers per 10,000 residents in metro and nonmetro counties, by profession, 2000 to 2025"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://public.tableau.com/app/profile/leon.copeland/viz/tableau_17985774101940/HealthworkforcesupplyinNorthCarolinacounties20002025">Tableau dashboard</a></td>
+    <td align="center"><a href="#interactive-site">Interactive site</a></td>
+    <td align="center"><a href="notebooks/exploratory_analysis.ipynb">Notebook</a></td>
+  </tr>
+</table>
 
 North Carolina's population has grown fast in its metro areas while many rural counties have
 shrunk. This project asks how the supply of providers has kept pace, county by county. It
@@ -119,21 +126,36 @@ the check catches it.
 
 ## Exploring the results
 
-- **Notebook:** [notebooks/exploratory_analysis.ipynb](notebooks/exploratory_analysis.ipynb)
-  covers distributions, trends, rural-urban gaps, outliers, the make-up of each profession and
-  spatial clustering.
-- **Interactive site:** a React and D3 app in `web/`. A county map, a growth chart and a trend
-  chart share one sidebar: year range, profession, measure, and comparisons between counties,
-  AHEC regions, and metro and nonmetro counties. Seven findings each set up the view that shows
-  them, and the address bar always holds a link to the current view.
+### Tableau dashboard
 
-  ```bash
-  cd web
-  npm install
-  npm run dev
-  ```
+The [dashboard on Tableau Public](https://public.tableau.com/app/profile/leon.copeland/viz/tableau_17985774101940/HealthworkforcesupplyinNorthCarolinacounties20002025) has headline figures, a county map, a county ranking,
+the metro and nonmetro trend and the spread of counties in each group. Clicking a county filters
+the figures and the trend.
+
+[![Tableau dashboard with headline figures, a county map, a county ranking, trend lines and a metro and nonmetro comparison](docs/images/tableau_dashboard.png)](https://public.tableau.com/app/profile/leon.copeland/viz/tableau_17985774101940/HealthworkforcesupplyinNorthCarolinacounties20002025)
+
+### Interactive site
+
+A React and D3 app in `web/`. A county map, a growth chart and a trend chart share one sidebar:
+year range, profession, measure, and comparisons between counties, AHEC regions, and metro and
+nonmetro counties. Seven findings each set up the view that shows them, and the address bar
+always holds a link to the current view.
+
+```bash
+cd web
+npm install
+npm run dev
+```
 
 ![Interactive site showing a county map, growth and trend charts and a sidebar of comparisons](docs/images/web_app.png)
+
+### Notebook
+
+[notebooks/exploratory_analysis.ipynb](notebooks/exploratory_analysis.ipynb) covers
+distributions, trends, rural-urban gaps, outliers, the make-up of each profession and spatial
+clustering.
+
+![Providers per 10,000 residents in metro and nonmetro counties, by profession, 2000 to 2025](docs/images/trends_metro_nonmetro.png)
 
 ## Limitations
 
