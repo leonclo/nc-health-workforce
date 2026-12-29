@@ -2,6 +2,7 @@ import { area, least, line, max, scaleLinear } from "d3";
 import { useState } from "react";
 
 import { formatDensity } from "../format.js";
+import { DENSITY } from "../measures.js";
 import SectionLink from "./SectionLink.jsx";
 
 export const WIDTH = 520;
@@ -121,10 +122,12 @@ export function Axes({ x, y, ticks, unit = "" }) {
 // background: every county at once, drawn faintly behind the lines, as { name, color, counties }
 // groups. The one under the pointer is picked out and named: a click passes it to onPick and a
 // right-click to onHide. hiddenCount says how many are hidden, and onRestore brings them back.
+// value: which field of the rows is drawn and how it is worded, as measures.js describes.
 export default function TrendChart({
   lines,
   band,
   background = [],
+  value = DENSITY,
   onPick,
   onHide,
   hiddenCount,
@@ -138,26 +141,23 @@ export default function TrendChart({
   const series = lines.map((entry) => ({ ...entry, rows: shown(entry.rows) }));
   const shownBand = band && shown(band);
 
-  // A year with a figure missing is one the source does not publish.
-  const missing = series.flatMap(({ rows }) => rows.filter((row) => row.density == null));
-  const unpublished = [...new Set(missing.map((row) => row.year))].sort();
-  const yearList = new Intl.ListFormat("en", { type: "conjunction" });
+  const { field } = value;
   const x = scaleLinear([startYear, year], [MARGIN.left, WIDTH - MARGIN.right]);
-  const densities = series.flatMap(({ rows }) => rows.map((row) => row.density));
+  const densities = series.flatMap(({ rows }) => rows.map((row) => row[field]));
   if (shownBand) densities.push(...shownBand.map((row) => row.high));
   const faint = background.flatMap((cloud) =>
     cloud.counties.map((rows) => ({ cloud, rows: shown(rows) })),
   );
-  densities.push(...faint.flatMap(({ rows }) => rows.map((row) => row.density)));
+  densities.push(...faint.flatMap(({ rows }) => rows.map((row) => row[field])));
   // A linear axis from zero. With nothing published in the years shown, it still needs a top.
   const y = scaleLinear([0, max(densities) || 1], Y_RANGE).nice(5);
   const drawable = (density) => density != null;
 
   // Years that cannot be drawn break the line instead of being drawn through.
   const path = line()
-    .defined((row) => drawable(row.density))
+    .defined((row) => drawable(row[field]))
     .x((row) => x(row.year))
-    .y((row) => y(row.density));
+    .y((row) => y(row[field]));
 
   // Unpublished years leave a gap in the band, as they do in the lines.
   const bandPath = area()
@@ -168,12 +168,11 @@ export default function TrendChart({
 
   const focusYear = Math.min(year, Math.max(startYear, pointer?.year ?? year));
   const focusBand = shownBand?.find((row) => row.year === focusYear);
-  const valueIn = (rows, at = focusYear) => rows.find((row) => row.year === at).density;
+  const rowIn = (rows, at = focusYear) => rows.find((row) => row.year === at);
+  const valueIn = (rows, at) => rowIn(rows, at)[field];
 
   // The chart in words, for screen readers: each line's value in the year in focus.
-  const readout = series
-    .map(({ name, rows }) => `${name} ${formatDensity(valueIn(rows))}`)
-    .join(", ");
+  const readout = series.map(({ name, rows }) => `${name} ${value.text(rowIn(rows))}`).join(", ");
 
   const heightOf = ({ rows }) => (drawable(valueIn(rows)) ? y(valueIn(rows)) : undefined);
   const near = nearestLine(faint, pointer, heightOf);
@@ -184,13 +183,13 @@ export default function TrendChart({
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label={`Providers per 10,000 residents in ${focusYear}: ${readout}`}
+        aria-label={`${value.label} in ${focusYear}: ${readout}`}
         {...followPointer(x, setPointer)}
         onClick={() => near && onPick(near.rows[0].fips)}
         onContextMenu={hideOnRightClick(near, () => onHide(near.rows[0].fips))}
         style={{ cursor: near ? "pointer" : undefined }}
       >
-        <Axes x={x} y={y} />
+        <Axes x={x} y={y} unit={value.unit} />
         {faint.map(({ cloud, rows }) => (
           <path
             key={`${cloud.name} ${rows[0].fips}`}
@@ -240,7 +239,7 @@ export default function TrendChart({
         ))}
         {near && (
           <PointerLabel x={x(focusYear)} y={heightOf(near)}>
-            {near.rows[0].county}: {formatDensity(valueIn(near.rows))}
+            {near.rows[0].county}: {value.text(rowIn(near.rows))}
           </PointerLabel>
         )}
       </svg>
@@ -248,7 +247,7 @@ export default function TrendChart({
         {series.map(({ name, color, rows }) => (
           <li key={name}>
             <i style={{ background: color }} />
-            {name}: <strong>{formatDensity(valueIn(rows))}</strong>
+            {name}: <strong>{value.text(rowIn(rows))}</strong>
           </li>
         ))}
         {focusBand && (
@@ -271,10 +270,7 @@ export default function TrendChart({
         <li className="focus-year">{focusYear}</li>
       </ul>
       <p className="hint card-trend">
-        {unpublished.length
-          ? `Counts for ${yearList.format(unpublished.map(String))} are not published.`
-          : "Providers per 10,000 residents."}{" "}
-        <SectionLink to="methodology-trend">Methodology</SectionLink>
+        {value.note(series, year)} <SectionLink to="methodology-trend">Methodology</SectionLink>
       </p>
     </div>
   );

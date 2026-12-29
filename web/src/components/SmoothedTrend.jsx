@@ -19,6 +19,9 @@ import {
 } from "./TrendChart.jsx";
 
 const ESTIMATED_COLOR = "#dc3c3d";
+// A light line: the whole group behind the segment of it that the chart is about.
+const LIGHT = { strokeWidth: 1.25, opacity: 0.55 };
+const isLight = (entry) => entry.light;
 
 // With every county drawn, the axis reaches down to the lowest of them but no further than this
 // multiple of the first year: a county falling toward zero would stretch a log axis without end.
@@ -48,20 +51,24 @@ const roundToDigit = (value, round) => {
 // A log axis that hugs the values: on it equal slopes mean equal growth rates, but zero cannot
 // be drawn.
 function growthScale(values) {
-  const positive = values.filter((value) => value > 0);
+  // With no curve to fit, the axis still needs two ends.
+  const positive = values.some((value) => value > 0) ? values.filter((value) => value > 0) : [1, 2];
   const domain = [roundToDigit(min(positive), Math.floor), roundToDigit(max(positive), Math.ceil)];
   return scaleLog(domain, Y_RANGE).clamp(true);
 }
 
-// lines: what to draw, as { name, color, rows, dashed, measure } from comparisons.js, where measure
-// names the field of the rows to plot (density when absent). The chart runs from startYear to
-// year and every line is indexed to startYear: an open circle marks that start, a closed one the end.
+// lines: what to draw, as { name, color, rows, dashed, measure, light } from comparisons.js, where
+// measure names the field of the rows to plot (density when absent). The chart runs from startYear
+// to year and every line is indexed to startYear: an open circle marks that start, a closed one
+// the end. A light line is a thin, lighter curve with no marks, and stands behind another in the
+// same color; lightLabel names all of them at once in the legend.
 // background: every county at once, drawn faintly behind the lines, as { name, label, color,
 // measure, counties } groups. The one under the pointer is picked out and named: a click passes
 // it to onPick and a right-click to onHide. hiddenCount says how many are hidden, and onRestore
 // brings them back.
 export default function SmoothedTrend({
   lines,
+  lightLabel,
   background = [],
   onPick,
   onHide,
@@ -102,6 +109,7 @@ export default function SmoothedTrend({
     };
   }, [lines, background, startYear, year]);
   const allPoints = curves.flatMap(({ points }) => points);
+  const marked = curves.filter((entry) => !isLight(entry));
   const left = sum(background, (cloud) => cloud.counties.length) - faint.length;
 
   const x = scaleLinear([startYear, year], [MARGIN.left, WIDTH - MARGIN.right]);
@@ -131,7 +139,7 @@ export default function SmoothedTrend({
   };
   const near = nearestLine(faint, pointer, heightOf);
   // The chart in words, for screen readers: where each curve ends.
-  const readout = curves
+  const readout = marked
     .map(({ name, points }) => `${name} ${points.at(-1).smoothed.toFixed(2)}×`)
     .join(", ");
   // The estimated stretch runs from the last published year before a gap to the first after it.
@@ -172,7 +180,23 @@ export default function SmoothedTrend({
           ))}
           {near && <path d={faintCurve(near.points)} {...PICKED_OUT} />}
         </g>
-        {curves.map(({ name, color, points, dashed }) => (
+        {curves.filter(isLight).map(({ name, color, points }) => (
+          <g key={name} opacity={LIGHT.opacity}>
+            <path
+              className="series"
+              d={curve.defined((point) => !point.estimated && drawable(point.smoothed))(points)}
+              stroke={color}
+              strokeWidth={LIGHT.strokeWidth}
+            />
+            <path
+              className="series estimated"
+              d={curve.defined((point) => drawable(point.smoothed))(aroundGap(points))}
+              stroke={ESTIMATED_COLOR}
+              strokeWidth={LIGHT.strokeWidth}
+            />
+          </g>
+        ))}
+        {marked.map(({ name, color, points, dashed }) => (
           <g key={name}>
             {points
               .filter((point) => !point.estimated && drawable(point.value))
@@ -228,12 +252,18 @@ export default function SmoothedTrend({
       </svg>
 
       <ul className="legend">
-        {curves.map(({ name, color }) => (
+        {marked.map(({ name, color }) => (
           <li key={name}>
             <i style={{ background: color }} />
             {name}
           </li>
         ))}
+        {curves.some(isLight) && (
+          <li>
+            <i className="light-line" />
+            {lightLabel}
+          </li>
+        )}
         {background.map(({ name, color }) => (
           <li key={name}>
             <i style={{ background: color, opacity: 0.4 }} />
@@ -250,8 +280,15 @@ export default function SmoothedTrend({
 
       <p className="hint card-trend">
         Indexed to {startYear} = 1
-        {unindexable.map(({ name }) => ` (${name} is zero in ${startYear} and cannot be indexed)`)}.
-        Dots are the published values.
+        {unindexable
+          .filter((entry) => !isLight(entry))
+          .map(({ name, points }) =>
+            // With nothing published in any year, the fit has no value at all.
+            Number.isNaN(baseOf(points, startYear))
+              ? ` (${name}: nothing published)`
+              : ` (${name} is zero in ${startYear} and cannot be indexed)`,
+          )}
+        . Dots are the published values.
         {left > 0 && ` ${left} counties at zero in ${startYear} are not drawn.`}{" "}
         <SectionLink to="methodology-growth">Methodology</SectionLink>
       </p>
