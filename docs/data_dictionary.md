@@ -91,6 +91,62 @@ their counts and populations sum to the statewide totals.
 | `providers_per_10k` | decimal | `provider_count / population × 10,000`. |
 | `sheps_rate_per_10k` | decimal | Published regional rate per 10,000, to two decimals. |
 
+## `data/processed/workforce_profile.csv`
+
+The make-up of each profession, as Sheps publishes it. One row per area, year and profession,
+where an area is a county, an AHEC region or the state: (100 + 9 + 1) × 26 × 6 = 17,160 rows.
+Shares are published only for a group of at least 5 providers, so 2,427 county rows are
+suppressed and another 1,014 have no providers at all; `profile_status` tells the two apart.
+
+| Column | Type | Description |
+|---|---|---|
+| `geography_type` | text | `county`, `region` or `state`. |
+| `area` | text | County name, AHEC region as Sheps names it, or `North Carolina`. |
+| `county_fips` | text | Five-digit FIPS code. Empty for regions and the state. |
+| `year`, `profession` | | As above. |
+| `provider_count` | integer | The same count as in the tables above. |
+| `female_pct` | decimal | Percentage female, of providers with sex on record. |
+| `age_65_plus_pct` | decimal | Percentage aged 65 or older, of all providers. |
+| `underrepresented_minority_pct` | decimal | Percentage who identify as Black or African American, American Indian or Alaska Native, or Hispanic (Sheps' definition), of providers with race on record. |
+| `sex_missing_count` | integer | Providers with no sex on record. |
+| `race_missing_count` | integer | Providers with no race on record. |
+| `female_count` | integer | `(provider_count − sex_missing_count) × female share`, rounded. |
+| `age_65_plus_count` | integer | `provider_count × share 65 or older`, rounded. |
+| `underrepresented_minority_count` | integer | `(provider_count − race_missing_count) × minority share`, rounded. |
+| `profile_status` | text | `Reported`; `Suppressed` (1 to 4 providers, shares withheld); `No providers`; or `Not published` (physicians in 2020 and 2021). The percentages and the three derived counts are empty unless it is `Reported`. |
+
+Sheps publishes each share to four decimal places. A derived count is therefore exact for a group
+of fewer than 10,000 providers, and within a few providers for the statewide rows above that.
+
+## `data/processed/spatial_summary.csv`
+
+Whether density clusters geographically. One row per profession and year: 6 × 26 = 156 rows.
+Moran's I is calculated on county density with counties as neighbors when they share a border or
+a corner, and tested by shuffling the densities over the map (see the methodology).
+
+| Column | Type | Description |
+|---|---|---|
+| `profession`, `year` | | As above. |
+| `n_counties` | integer | Counties in the test, always 100. |
+| `morans_i` | decimal | Moran's I, to four decimals. Near 0: no pattern. Towards 1: similar counties are neighbors. Empty for physicians in 2020 and 2021. |
+| `expected_i` | decimal | The value expected with no spatial pattern, `−1 / (n − 1)`. |
+| `p_value` | decimal | Share of shuffled maps with an index at least as extreme as the real one, counting the real map as one of them. |
+| `permutations` | integer | Number of shuffles, 999. |
+| `high_cluster_counties` | integer | Counties labelled `High-high` in `spatial_clusters.csv`. |
+| `low_cluster_counties` | integer | Counties labelled `Low-low`. |
+
+## `data/processed/spatial_clusters.csv`
+
+Each county's local result in the same test. One row per county, year and profession: 15,600
+rows.
+
+| Column | Type | Description |
+|---|---|---|
+| `county_fips`, `county_name`, `year`, `profession` | | As above. |
+| `local_morans_i` | decimal | Local Moran's I: the county's deviation from the mean density times the mean deviation of its neighbors, scaled by the variance. |
+| `local_p_value` | decimal | From 999 shuffles of the other 99 counties around this one. |
+| `cluster` | text | `High-high` or `Low-low` (a county and its neighbors are both above, or both below, the mean); `High-low` or `Low-high` (the county differs from its neighbors); `Not significant` when `local_p_value` is above 0.05. Empty where density is not published. |
+
 ## `data/processed/validation_report.csv`
 
 One row per data quality check from the latest pipeline run.
@@ -115,6 +171,40 @@ Boundaries of the 100 NC counties, from the Census Bureau's 2023 cartographic bo
 | `rucc_description` | text | USDA's description of the code. |
 | `rural_urban` | text | `Metro` or `Nonmetro`. |
 | `ahec_region` | text | The county's AHEC region, as assigned by Sheps. Matches `region` in `region_trends.csv`. |
+| `urban_area_pct` | decimal | Percentage of the county's area inside a 2020 Census urban area of at least 50,000 people. |
+| `interstate_km` | decimal | Kilometres of interstate highway inside the county. |
+
+## `data/geography/nc_interstates.geojson`
+
+Interstate highways inside North Carolina, one feature per route (22), from the Census Bureau's
+2023 TIGER/Line primary and secondary roads file. Clipped to the state and simplified to within
+250 metres for display, in WGS 84.
+
+| Property | Type | Description |
+|---|---|---|
+| `route` | text | Route name, such as `I-40` or `I-85 Bus`. |
+
+## `data/geography/nc_urban_areas.geojson`
+
+The parts inside North Carolina of the 20 urban areas of at least 50,000 people defined after
+the 2020 Census. Clipped to the state and simplified to within 250 metres for display, in
+WGS 84. An urban area with less than 1 km² inside the state line is left out.
+
+| Property | Type | Description |
+|---|---|---|
+| `urban_area_id` | text | Census urban area code. |
+| `urban_area_name` | text | Name, such as `Charlotte, NC--SC`. |
+| `population_2020` | integer | 2020 Census population of the whole urban area, including any part in another state. |
+
+## `data/geography/county_neighbors.csv`
+
+The neighbor table behind the spatial statistics: 492 rows, one per ordered pair of counties that
+share a border or a corner, so every pair appears twice.
+
+| Column | Type | Description |
+|---|---|---|
+| `county_fips` | text | A county. |
+| `neighbor_fips` | text | A county that borders it. |
 
 ## `data/raw/manifest.json`
 
