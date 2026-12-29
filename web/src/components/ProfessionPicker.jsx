@@ -1,18 +1,10 @@
 // The profession filter as a folding group like the comparison groups. The radio buttons choose
 // the profession on the map, tiles and table. The square beside each name draws that profession
-// on the charts as well, and the last row splits the chosen one into headcount and population.
+// on the charts as well.
 import { professionColor } from "../comparisons.js";
 import { Group } from "./ComparePanel.jsx";
 
-export default function ProfessionPicker({
-  professions,
-  value,
-  compared,
-  headcount,
-  onChange,
-  onCompare,
-  onHeadcount,
-}) {
+export default function ProfessionPicker({ professions, value, compared, onChange, onCompare }) {
   const others = compared.filter((name) => name !== value);
   const drawn = (name) => others.length > 0 && (name === value || others.includes(name));
   return (
@@ -43,10 +35,6 @@ export default function ProfessionPicker({
           </button>
         </div>
       ))}
-      <button type="button" className="pick" aria-pressed={headcount} onClick={onHeadcount}>
-        <i style={{ background: headcount ? "var(--ink)" : undefined }} />
-        <span>Headcount and population</span>
-      </button>
     </Group>
   );
 }

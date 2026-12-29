@@ -20,10 +20,15 @@ import {
   SPREAD,
 } from "../comparisons.js";
 import { formatDensity } from "../format.js";
+import { formatPercent } from "../measures.js";
 import "./ComparePanel.css";
 
 const density = (value) => (value == null ? "—" : formatDensity(value));
 const inYear = (rows, year) => rows.find((row) => row.year === year);
+// The figure beside an area's name: its density, or the share of the workforce when one is the
+// measure. A dash where there is none.
+const figure = (row, share) =>
+  share ? (row[share.pct] == null ? "—" : formatPercent(row[share.pct])) : density(row.density);
 
 // One comparison: pressed while its line is on the charts, and marked with that line's color.
 function PickButton({ picks, onToggle, pickKey, value, label, disabled }) {
@@ -108,7 +113,7 @@ export function Group({ title, info, active = [], state, defaultOpen, children }
 
 // Shortcuts to three of the series { key, name, rows }: by density in the year in focus, and by
 // growth over the years shown. Each picks the county or region it names.
-function Shortcuts({ series, startYear, year, picks, onToggle }) {
+function Shortcuts({ series, startYear, year, picks, onToggle, share }) {
   const sets = useMemo(
     () => [
       { caption: "Density", items: densityShortcuts(series, year), format: formatDensity },
@@ -132,6 +137,7 @@ function Shortcuts({ series, startYear, year, picks, onToggle }) {
               className="shortcut"
               title={`${name}: ${format(value)}${tied > 1 ? `, one of ${tied} tied` : ""}`}
               aria-pressed={picks.some((pick) => pick.key === key)}
+              disabled={Boolean(share)}
               onClick={() => onToggle(key)}
             >
               {label}
@@ -142,7 +148,7 @@ function Shortcuts({ series, startYear, year, picks, onToggle }) {
   );
 }
 
-// A row for each named group of counties, showing its density in the selected year.
+// A row for each named group of counties, showing its figure in the selected year.
 function AreaCards({
   title,
   info,
@@ -152,6 +158,8 @@ function AreaCards({
   year,
   picks,
   onToggle,
+  oneArea,
+  share,
   children,
   ...group
 }) {
@@ -165,8 +173,9 @@ function AreaCards({
           picks={picks}
           onToggle={onToggle}
           pickKey={areaKey(area)}
-          value={density(inYear(areaTrends.get(area), year).density)}
+          value={figure(inYear(areaTrends.get(area), year), share)}
           label={label(area)}
+          disabled={pickDisabled(areaKey(area), oneArea, share)}
         />
       ))}
       {children}
@@ -203,13 +212,13 @@ function RegionCards({ regions, ...props }) {
   );
 }
 
-// Which rows are switched off while the charts draw one area is decided by pickDisabled.
-function SpreadCard({ spread, year, picks, onToggle, oneArea, headcount }) {
+// Which rows are switched off, while the charts draw one area or a share, is decided by pickDisabled.
+function SpreadCard({ spread, year, picks, onToggle, oneArea, share }) {
   const { low, median, high } = inYear(spread, year);
   return (
     <Group
       title="Spread across counties"
-      info="The first row adds the median county as a dotted line and shades the middle half of counties. The second draws every county as a faint line: click a line on a chart to compare that county, or right-click it to hide it. Every county counts once, whatever its population."
+      info="The first row adds the median county as a dotted line and shades the middle half of counties. The second draws every county as a faint line: click a line on a chart to compare that county, or right-click it to hide it. Every county counts once, whatever its population. While professions are compared, the second row draws the average county for each profession instead."
       active={picks.filter(({ key }) => key === SPREAD || key === ALL)}
     >
       <PickButton
@@ -218,14 +227,14 @@ function SpreadCard({ spread, year, picks, onToggle, oneArea, headcount }) {
         pickKey={SPREAD}
         value={density(median)}
         label={`Median county (middle half ${density(low)}–${density(high)})`}
-        disabled={pickDisabled(SPREAD, oneArea, headcount)}
+        disabled={pickDisabled(SPREAD, oneArea, share)}
       />
       <PickButton
         picks={picks}
         onToggle={onToggle}
         pickKey={ALL}
         label="All counties"
-        disabled={pickDisabled(ALL, oneArea, headcount)}
+        disabled={pickDisabled(ALL, oneArea, share)}
       />
     </Group>
   );
@@ -234,7 +243,7 @@ function SpreadCard({ spread, year, picks, onToggle, oneArea, headcount }) {
 // A search box for adding any county, the slots that counties and regions share (one per line
 // color), and shortcuts to three counties. A filled slot lets go of its pick.
 function CountySlots(props) {
-  const { countyRows, yearRows, areaTrends, year, picks, onToggle } = props;
+  const { countyRows, yearRows, areaTrends, year, picks, onToggle, share } = props;
   const [query, setQuery] = useState("");
   const series = useMemo(() => countySeries(countyRows), [countyRows]);
   // The box adds a county as soon as its whole name is typed or chosen from the list.
@@ -277,7 +286,7 @@ function CountySlots(props) {
           picks={picks}
           onToggle={onToggle}
           pickKey={key}
-          value={density(row.density)}
+          value={figure(row, share)}
           label={label}
         />
       ))}
