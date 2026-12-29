@@ -3,8 +3,9 @@ import { descending } from "d3";
 import { formatCount, formatDensity } from "../format.js";
 
 // A click anywhere on a row picks its county. The county's name is a button, so the keyboard and
-// screen readers can do the same: its click is the row's.
-export default function CountyTable({ rows, selectedFips, onSelect }) {
+// screen readers can do the same: its click is the row's. share: the share of the workforce the
+// map is shading, if any, as measures.js describes it. It gets a column of its own.
+export default function CountyTable({ rows, selectedFips, onSelect, share }) {
   const ranked = [...rows].sort((a, b) => descending(a.density, b.density));
 
   return (
@@ -24,6 +25,11 @@ export default function CountyTable({ rows, selectedFips, onSelect }) {
             <th scope="col" className="numeric">
               Per 10,000
             </th>
+            {share && (
+              <th scope="col" className="numeric">
+                {share.label}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -43,6 +49,7 @@ export default function CountyTable({ rows, selectedFips, onSelect }) {
               <td className="numeric">{formatCount(row.providers)}</td>
               <td className="numeric">{formatCount(row.population)}</td>
               <td className="numeric">{formatDensity(row.density)}</td>
+              {share && <td className="numeric">{share.text(row)}</td>}
             </tr>
           ))}
         </tbody>
