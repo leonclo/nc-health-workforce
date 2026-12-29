@@ -2,6 +2,7 @@ import { scaleQuantile } from "d3";
 import { useEffect, useMemo, useState } from "react";
 
 import ComparePanel from "./components/ComparePanel.jsx";
+import CopyLink from "./components/CopyLink.jsx";
 import CountyMap from "./components/CountyMap.jsx";
 import CountyTable from "./components/CountyTable.jsx";
 import ProfessionPicker from "./components/ProfessionPicker.jsx";
@@ -25,6 +26,7 @@ import {
 import { loadData } from "./data.js";
 import { FINDINGS } from "./findings.js";
 import { formatCount, formatDensity } from "./format.js";
+import { queryToView, viewToQuery } from "./link.js";
 
 // One hue, light to dark: darker means more providers per resident.
 const DENSITY_COLORS = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
@@ -45,20 +47,56 @@ export default function App() {
 }
 
 function Dashboard({ data }) {
+  // Each finding's text and selections, worked out once from the data.
+  const findingViews = useMemo(
+    () => new Map(FINDINGS.map((finding) => [finding.id, finding.build(data)])),
+    [data],
+  );
+  // The view a finding sets up, in the terms of the state below.
+  const findingSetup = (id) => {
+    const view = findingViews.get(id);
+    return {
+      profession: FINDINGS.find((finding) => finding.id === id).profession,
+      compared: view.compared ?? [],
+      headcount: Boolean(view.headcount),
+      startYear: view.startYear ?? data.years[0],
+      year: data.years.at(-1),
+      picks: view.picks.reduce(togglePick, []),
+      hidden: [],
+    };
+  };
+  // The page opens on the view its address describes: the default one, unless it is a shared link.
+  const [opening] = useState(() => {
+    const view = queryToView(window.location.search, data);
+    return view.findingId ? { ...view, ...findingSetup(view.findingId) } : view;
+  });
+
   // The profession on the map, tiles and table. Others can be drawn beside it on the charts.
-  const [profession, setProfession] = useState("Physician");
-  const [compared, setCompared] = useState([]);
+  const [profession, setProfession] = useState(opening.profession);
+  const [compared, setCompared] = useState(opening.compared);
   // Whether the charts split the profession into headcount, population and their ratio.
-  const [headcount, setHeadcount] = useState(false);
+  const [headcount, setHeadcount] = useState(opening.headcount);
   // The charts run from startYear to year. Everything else reports year.
-  const [startYear, setStartYear] = useState(data.years[0]);
-  const [year, setYear] = useState(data.years.at(-1));
+  const [startYear, setStartYear] = useState(opening.startYear);
+  const [year, setYear] = useState(opening.year);
   // Every comparison switched on: counties, metro/nonmetro, regions, county spread. See comparisons.js.
-  const [picks, setPicks] = useState([]);
+  const [picks, setPicks] = useState(opening.picks);
   // Counties taken out of the faint all-counties lines, by FIPS code.
-  const [hidden, setHidden] = useState([]);
+  const [hidden, setHidden] = useState(opening.hidden);
   // The finding being shown, if any. See findings.js.
-  const [findingId, setFindingId] = useState(null);
+  const [findingId, setFindingId] = useState(opening.findingId);
+
+  // The address bar follows the view, so a reload or a copied address gives the same page. The
+  // short wait keeps a dragged slider from rewriting the address at every step.
+  const query = viewToQuery(
+    { profession, compared, headcount, startYear, year, picks, hidden, findingId },
+    data,
+  );
+  useEffect(() => {
+    const address = `${window.location.pathname}${query}`;
+    const timer = setTimeout(() => window.history.replaceState(null, "", address), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   const rows = data.byProfession.get(profession);
   const stateSeries = data.stateTrends.get(profession);
@@ -83,11 +121,6 @@ function Dashboard({ data }) {
     [data, profession, compared, headcount, picks, spread, hidden],
   );
   const selectedFips = pickedFips(picks);
-  // Each finding's text and selections, worked out once from the data.
-  const findingViews = useMemo(
-    () => new Map(FINDINGS.map((finding) => [finding.id, finding.build(data)])),
-    [data],
-  );
   const findingView = findingViews.get(findingId);
   // The chart card a finding points at gets a highlight.
   const cardClass = (chartName) =>
@@ -109,18 +142,22 @@ function Dashboard({ data }) {
   const showFinding = (id) => {
     setFindingId(id);
     if (!id) return;
-    const view = findingViews.get(id);
-    setProfession(FINDINGS.find((finding) => finding.id === id).profession);
-    setCompared(view.compared ?? []);
-    setHeadcount(Boolean(view.headcount));
-    setStartYear(view.startYear ?? data.years[0]);
-    setYear(data.years.at(-1));
-    setPicks(view.picks.reduce(togglePick, []));
-    setHidden([]);
+    const setup = findingSetup(id);
+    setProfession(setup.profession);
+    setCompared(setup.compared);
+    setHeadcount(setup.headcount);
+    setStartYear(setup.startYear);
+    setYear(setup.year);
+    setPicks(setup.picks);
+    setHidden(setup.hidden);
   };
   const changePicks = (change) => {
     setFindingId(null);
     setPicks(change);
+  };
+  const changeYears = (setYears) => (value) => {
+    setFindingId(null);
+    setYears(value);
   };
   // Whenever a change leaves the charts drawing one area, only the latest pick is kept.
   const chooseProfession = (name) => {
@@ -209,8 +246,8 @@ function Dashboard({ data }) {
               max={data.years.at(-1)}
               start={startYear}
               end={year}
-              onStart={setStartYear}
-              onEnd={setYear}
+              onStart={changeYears(setStartYear)}
+              onEnd={changeYears(setYear)}
             />
             <ProfessionPicker
               professions={data.professions}
@@ -222,6 +259,7 @@ function Dashboard({ data }) {
               onHeadcount={toggleHeadcount}
             />
             <ComparePanel {...compareProps} onClear={clearComparisons} />
+            <CopyLink query={query} />
           </section>
         </div>
         <div className="content-left">

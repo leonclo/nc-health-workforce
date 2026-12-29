@@ -162,6 +162,26 @@ header p {
   color: var(--ink);
 }
 
+.copy-link {
+  width: 100%;
+  min-height: 24px;
+  padding: 3px 0;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+}
+
+/* A finger needs a larger area than a mouse pointer. */
+@media (pointer: coarse) {
+  .copy-link {
+    min-height: 44px;
+  }
+}
+
 /* County map: the title, legend and hint lie over the corners of the map's own card. */
 
 .card-map {

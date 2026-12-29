@@ -64,6 +64,22 @@ export function togglePick(picks, key) {
   return [...picks.filter((pick) => pick !== oldest), { key, color: oldest.color }];
 }
 
+// A pick as text for a link, and back. A pick with a pool color carries the number of its color,
+// as in "county:37135.1", so a shared view comes out in the same colors.
+export const pickToText = ({ key, color }) =>
+  POOL_COLORS.includes(color) ? `${key}.${POOL_COLORS.indexOf(color)}` : key;
+// isKnown says whether a key names something in the data. Unknown and repeated keys are dropped,
+// and a color that is missing or already taken is replaced by the next free one.
+export function picksFromText(texts, isKnown) {
+  return texts.reduce((picks, text) => {
+    const [key, slot] = text.split(/\.(?=\d$)/);
+    if (!isKnown(key) || picks.some((pick) => pick.key === key)) return picks;
+    const color = !FIXED_COLORS[key] && POOL_COLORS[slot];
+    const free = color && !picks.some((pick) => pick.color === color);
+    return free ? [...picks, { key, color }] : togglePick(picks, key);
+  }, []);
+}
+
 // With a second profession or the headcount split on, the charts draw one area at a time.
 export const drawsOneArea = (profession, compared, headcount) =>
   headcount || compared.some((name) => name !== profession);
