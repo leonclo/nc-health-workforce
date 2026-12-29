@@ -17,6 +17,11 @@ RATE_TOLERANCE = 0.005 + 1e-6
 DENSITY_TOLERANCE = 5e-5 + 1e-9
 # Count of nonmetro NC counties stated in the Sheps supply tool (July 2023 OMB delineation).
 SHEPS_NONMETRO_COUNTIES = 55
+# Shares are published to four decimals, which is two decimals of a percentage.
+SHARE_TOLERANCE = 0.005 + 1e-6
+# Moran's I is stored to four decimals.
+MORAN_TOLERANCE = 5e-5 + 1e-9
+CLUSTER_LABELS = ["High-high", "Low-low", "High-low", "Low-high", "Not significant"]
 # Generous bounding box for North Carolina in WGS 84: (min lon, min lat, max lon, max lat).
 NC_BOUNDS = (-84.5, 33.7, -75.3, 36.7)
 
@@ -25,7 +30,8 @@ def load_outputs() -> dict:
     """Read the exported files back from disk, keeping FIPS codes as text."""
 
     def read(path):
-        return pd.read_csv(path, dtype={"county_fips": "string"}).convert_dtypes()
+        codes = {"county_fips": "string", "neighbor_fips": "string"}
+        return pd.read_csv(path, dtype=codes).convert_dtypes()
 
     return {
         "panel": read(config.PANEL_FILE),
@@ -33,7 +39,13 @@ def load_outputs() -> dict:
         "trends": read(config.AGGREGATE_TRENDS_FILE),
         "state_totals": read(config.STATE_TOTALS_FILE),
         "regions": read(config.REGION_TRENDS_FILE),
+        "profile": read(config.PROFILE_FILE),
+        "spatial_summary": read(config.SPATIAL_SUMMARY_FILE),
+        "spatial_clusters": read(config.SPATIAL_CLUSTERS_FILE),
+        "neighbors": read(config.COUNTY_NEIGHBORS_FILE),
         "counties": gpd.read_file(config.COUNTIES_GEOJSON_FILE),
+        "interstates": gpd.read_file(config.INTERSTATES_GEOJSON_FILE),
+        "urban_areas": gpd.read_file(config.URBAN_AREAS_GEOJSON_FILE),
     }
 
 
@@ -43,7 +55,13 @@ def run_checks(
     trends: pd.DataFrame,
     state_totals: pd.DataFrame,
     regions: pd.DataFrame,
+    profile: pd.DataFrame,
+    spatial_summary: pd.DataFrame,
+    spatial_clusters: pd.DataFrame,
+    neighbors: pd.DataFrame,
     counties: gpd.GeoDataFrame,
+    interstates: gpd.GeoDataFrame,
+    urban_areas: gpd.GeoDataFrame,
 ) -> pd.DataFrame:
     """Run every check and return one row per check with its number of violations."""
     results = []
@@ -96,6 +114,23 @@ def run_checks(
         + (~counties.is_valid | counties.is_empty | outside).sum()
         + (counties.crs is None or counties.crs.to_epsg() != 4326),
         "The boundary file has 100 valid county shapes inside North Carolina, in WGS 84.",
+    )
+    # A layer may reach a little past the simplified county outlines, but not past the state's box.
+    layer_faults = 0
+    for layer in (interstates, urban_areas):
+        layer_faults += len(layer) == 0
+        layer_faults += (~layer.is_valid | layer.is_empty | ~layer.within(box(*NC_BOUNDS))).sum()
+        layer_faults += layer.crs is None or layer.crs.to_epsg() != 4326
+    check(
+        "map_layers_valid",
+        layer_faults,
+        "The interstate and urban area layers have valid shapes inside North Carolina, in WGS 84.",
+    )
+    check(
+        "urban_areas_meet_population_threshold",
+        (~(urban_areas["population_2020"] >= config.URBAN_MIN_POPULATION)).sum()
+        + urban_areas["urban_area_id"].duplicated().sum(),
+        "Every urban area in the layer appears once and has at least 50,000 people.",
     )
     check(
         "nonmetro_count_matches_sheps",
@@ -242,6 +277,140 @@ def run_checks(
         (~(region_rate_error <= RATE_TOLERANCE).fillna(False)).sum()
         + regions.loc[regions["provider_count"].isna(), "providers_per_10k"].notna().sum(),
         "Every regional density matches the rate Sheps publishes, to rounding.",
+    )
+
+    # Make-up of the workforce
+    profile_key = ["geography_type", "area", "year", "profession"]
+    published_counts = pd.concat(
+        [
+            panel.assign(geography_type="county", area=panel["county_name"]),
+            regions.assign(geography_type="region", area=regions["region"]),
+            state_totals.assign(geography_type="state", area=config.STATE_NAME),
+        ]
+    ).set_index(profile_key)["provider_count"]
+    profile_rows = profile.drop_duplicates(profile_key).set_index(profile_key)
+    profile_counts = profile_rows["provider_count"].reindex(published_counts.index)
+    same_count = profile_counts.eq(published_counts).fillna(False) | (
+        profile_counts.isna() & published_counts.isna()
+    )
+    check(
+        "profile_matches_published_counts",
+        (~same_count).sum() + abs(len(profile) - len(published_counts)),
+        "The profile has exactly one row for every county, region and state count published.",
+    )
+    count = profile["provider_count"]
+    expected_status = pd.Series("Reported", index=profile.index)
+    expected_status[(count < config.PROFILE_MIN_PROVIDERS).fillna(False)] = "Suppressed"
+    expected_status[(count == 0).fillna(False)] = "No providers"
+    expected_status[count.isna()] = "Not published"
+    segments = {
+        "female": count - profile["sex_missing_count"],
+        "age_65_plus": count,
+        "underrepresented_minority": count - profile["race_missing_count"],
+    }
+    is_reported = profile["profile_status"] == "Reported"
+    has_share = pd.concat([profile[f"{segment}_pct"].notna() for segment in segments], axis=1)
+    has_count = pd.concat([profile[f"{segment}_count"].notna() for segment in segments], axis=1)
+    check(
+        "profile_missing_only_where_expected",
+        (profile["profile_status"] != expected_status).sum()
+        + has_share.ne(is_reported, axis=0).any(axis=1).sum()
+        + has_count.ne(is_reported, axis=0).any(axis=1).sum(),
+        "Shares are missing only for groups under 5 providers or years not published.",
+    )
+    out_of_bounds = 0
+    not_reproduced = 0
+    for segment, on_record in segments.items():
+        pct, headcount = profile[f"{segment}_pct"], profile[f"{segment}_count"]
+        out_of_bounds += (~pct.between(0, 100) & pct.notna()).sum()
+        out_of_bounds += ((headcount < 0) | (headcount > on_record)).fillna(False).sum()
+        recalculated = headcount.astype("Float64") / on_record.where(on_record > 0) * 100
+        not_reproduced += (~((recalculated - pct).abs() <= SHARE_TOLERANCE))[is_reported].sum()
+    check(
+        "profile_shares_within_bounds",
+        out_of_bounds,
+        "Every share is between 0 and 100, and no segment exceeds the providers on record.",
+    )
+    check(
+        "profile_counts_reproduce_shares",
+        not_reproduced,
+        "Each segment's headcount gives back the published share, to rounding.",
+    )
+
+    # Spatial statistics
+    pairs = set(zip(neighbors["county_fips"], neighbors["neighbor_fips"], strict=True))
+    known = set(panel["county_fips"])
+    check(
+        "neighbors_symmetric_and_complete",
+        sum((b, a) not in pairs or a == b or a not in known for a, b in pairs)
+        + len(known - set(neighbors["county_fips"]))
+        + neighbors.duplicated().sum(),
+        "Every county has a neighbor, and every pair of neighbors is listed both ways.",
+    )
+    context = counties[["urban_area_pct", "interstate_km"]]
+    check(
+        "county_context_within_bounds",
+        (~context["urban_area_pct"].between(0, 100)).sum()
+        + (~(context["interstate_km"] >= 0)).sum(),
+        "Each county's urban share is 0 to 100 percent and its interstate length is not negative.",
+    )
+    # Moran's I again, by a different route: each county's deviation from the mean, times the
+    # mean deviation of its neighbors, joined through the neighbor table.
+    slice_key = ["year", "profession"]
+    density = panel[[*slice_key, "county_fips", "providers_per_10k"]].copy()
+    density["z"] = density["providers_per_10k"].astype("Float64") - density.groupby(slice_key)[
+        "providers_per_10k"
+    ].transform("mean")
+    beside = neighbors.merge(
+        density.rename(columns={"county_fips": "neighbor_fips", "z": "neighbor_z"})[
+            [*slice_key, "neighbor_fips", "neighbor_z"]
+        ],
+        on="neighbor_fips",
+    )
+    lag = beside.groupby([*slice_key, "county_fips"])["neighbor_z"].mean().rename("lag")
+    density = density.join(lag, on=[*slice_key, "county_fips"])
+    slices = density.assign(cross=density["z"] * density["lag"], square=density["z"] ** 2)
+    sums = slices.groupby(slice_key)[["cross", "square"]].sum(min_count=1)
+    complete = density.groupby(slice_key)["providers_per_10k"].apply(lambda s: s.notna().all())
+    expected_i = (sums["cross"] / sums["square"]).where(complete)
+    stored = spatial_summary.drop_duplicates(slice_key).set_index(slice_key)
+    stored_i = stored["morans_i"].reindex(expected_i.index)
+    p_value = stored["p_value"].reindex(expected_i.index)
+    matches = ((stored_i - expected_i).abs() <= MORAN_TOLERANCE).fillna(False) | (
+        stored_i.isna() & expected_i.isna()
+    )
+    check(
+        "morans_i_matches_data",
+        (~matches).sum()
+        + abs(len(spatial_summary) - len(expected_i))
+        + (p_value.isna() != expected_i.isna()).sum()
+        + (~p_value.dropna().between(0, 1, inclusive="right")).sum(),
+        "Moran's I can be recalculated from the densities and the neighbor table.",
+    )
+    cluster_rows = spatial_clusters.drop_duplicates(KEY).set_index(KEY)
+    label = cluster_rows["cluster"].reindex(panel.set_index(KEY).index)
+    local_p = cluster_rows["local_p_value"].reindex(label.index)
+    has_density = panel.set_index(KEY)["providers_per_10k"].notna()
+    tested = expected_i.notna().reindex(pd.MultiIndex.from_frame(panel[slice_key])).to_numpy()
+    flagged = (local_p <= config.SPATIAL_SIGNIFICANCE).fillna(False).to_numpy()
+    counted = (
+        spatial_clusters[spatial_clusters["cluster"].isin(["High-high", "Low-low"])]
+        .groupby([*slice_key, "cluster"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(stored.index, fill_value=0)
+        .reindex(columns=["High-high", "Low-low"], fill_value=0)
+    )
+    stated = stored[["high_cluster_counties", "low_cluster_counties"]].fillna(0).to_numpy()
+    check(
+        "spatial_clusters_consistent",
+        abs(len(spatial_clusters) - len(panel))
+        + (label.notna().to_numpy() != tested).sum()
+        + (~label.dropna().isin(CLUSTER_LABELS)).sum()
+        + ((label != "Not significant").fillna(False).to_numpy() != (flagged & tested)).sum()
+        + (counted.to_numpy() != stated).sum()
+        + (tested & ~has_density.to_numpy()).sum(),
+        "Each county has a local result wherever Moran's I exists, labelled only if significant.",
     )
     return pd.DataFrame(results)
 
